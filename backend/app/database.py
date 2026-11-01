@@ -5,7 +5,7 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 # Uses DATABASE_URL from .env if defined, otherwise defaults to local Postgres
 DATABASE_URL = os.getenv(
     "DATABASE_URL", 
-    "postgresql://vamshij@localhost:5432/dealnest_db"
+    "postgresql://localhost:5432/dealnest_db"
 )
 
 engine = create_engine(
