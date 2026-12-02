@@ -1,1 +1,0 @@
-"""DealNest backend application package."""

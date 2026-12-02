@@ -1,0 +1,100 @@
+Amazon Now Phase 5 verification — 1 December 2026
+
+RESULT: BLOCKED BEFORE HTTP. Amazon Now has NOT been verified live.
+No AMAZON_NOW_COOKIE is configured and amazon_cookie_pool.txt does not exist.
+No product requests, product imports, database writes, or historical relabeling
+were performed. Frontend unchanged; BigBasket not started.
+
+Exact commands (cwd /Users/vamshij/Desktop/DealNest):
+backend/.venv/bin/python backend/amazon_now/sync.py --limit-categories 1
+backend/.venv/bin/python backend/amazon_now/verification/check_database.py
+backend/.venv/bin/python backend/tests/test_amazon_now_provenance.py
+backend/.venv/bin/python backend/amazon_now/sync.py --limit-categories 1 > backend/amazon_now/verification/live_run.log 2>&1
+
+The first collector run and post-fix rerun both exited 1 before creating an HTTP
+session. Exact post-fix restriction:
+Live Amazon Tez sync needs a cookie: either set AMAZON_NOW_COOKIE in backend/.env,
+or supply an authorized session in backend/amazon_now/amazon_cookie_pool.txt.
+No live request was made.
+
+HTTP status: not available (zero requests). This is a missing local session
+prerequisite, not evidence that Amazon returned 401, 403, 429 or a CAPTCHA.
+Categories: 32 configured; 1 selected (Fresh_Vegetables, node 204869810031);
+0 requested/processed. Products fetched/saved: 0. No product JSON available.
+Five-product comparison: all five unavailable; no current API prices, MRP,
+pack sizes or availability exist to compare with PostgreSQL.
+
+IMPLEMENTATION AUDIT:
+Directory: backend/amazon_now/.
+GET https://www.amazon.in/tez/browse/category
+First intended query: nodeId=204869810031&brandId=qqfsWw9RkO&offset=1
+Headers include tez-brand-id=qqfsWw9RkO and tez-group-id=qvgFYiBKqm.
+These are configured routing identifiers, not a verified physical store ID.
+Cookie loading: AMAZON_NOW_COOKIE first, otherwise a random nonempty pool line.
+The LOCATION label is hardcoded Hyderabad (500006); the collector does not verify
+the response's delivery postcode/store. Session localization must be checked
+before any future live dataset can be certified for this location.
+
+Pagination: offset begins at 1 and increments until no parsed products or failure.
+Added a guard to stop when a page contributes no new IDs, preventing an endless
+loop if the API repeats a page. Existing retry behavior: up to 3 attempts for
+403, 429, server/network errors, with backoff; not exercised in this task.
+Parsing expects data.widgets with template PRODUCT_GRID and data.products:
+asin/id, title, buyingPrice.amount, listPrice.amount, availability, heroImage,
+quantity/unit. Missing or invalid MRP currently falls back to selling price.
+Brand extraction currently only recognizes 'An Amazon Brand' in shortDescription;
+ordinary brand extraction cannot be certified without real API responses.
+Shared persistence discards 'Amazon Brand' as a placeholder brand.
+Pack parsing uses explicit quantity/unit or trailing title units, followed by
+shared normalization. Stock is mapped from availability.type/status/text.
+These assumptions are code observations, not verified live schema behavior.
+
+Shared persistence normalizes amazon_now to amazon-now (platform id 4).
+Models provide separate source_platform/source_type/data_status/observed_at/
+imported_at on listings and history. Upsert uses item observed_at when supplied;
+imported_at is set at save time. Timestamps are stored as naive UTC.
+History is appended for initial or changed selling price, not each unchanged
+observation or MRP-only/stock-only update. UID index is not a unique constraint;
+upsert checks an existing UID and additionally matches products canonically.
+The location fallback can match a UID across locations; this remains an audit
+limitation, not changed in shared persistence during the Amazon-only task.
+
+sync_all was inspected, not run. It can invoke reference fallback and global
+cleanup/deduplication, making it unsuitable for this independent live-only run.
+The existing cookies.py helper includes automation-hiding flags/scripts and
+location-cookie seeding. It was not invoked. No session was fabricated and no
+authentication, bot protection or access restriction was bypassed.
+
+POSTGRESQL (read-only transaction; PostgreSQL 18.4, dealnest_db):
+Canonical platform identifier: amazon-now.
+5,939 listings: source_platform=amazon-now, source_type=UNKNOWN,
+data_status=HISTORICAL, location=Hyderabad (500006), all observed_at=NULL.
+imported_at range UTC: 2026-12-01 05:42:59.108241 to 06:56:54.372778.
+7,808 history rows: UNKNOWN/HISTORICAL, is_synthetic=false, observed_at=NULL.
+LIVE listings: 0. LIVE history: 0. Duplicate platform UID groups: 0.
+Exact history duplicate groups: 0 (listing, recorded_at, observed_at, price,
+MRP and availability). No existing records were changed.
+Initial audit using amazon_now alone returned no rows; the completed audit
+correctly includes amazon-now and name aliases. See database_audit.json.
+The sandbox initially denied the PostgreSQL TCP connection; the approved
+read-only rerun succeeded. This is separate from the missing Amazon session.
+
+FIXES (backend/amazon_now/sync.py):
+- Attach per-page HTTP completion time to each live item's observed_at.
+- Mark reference imports HISTORICAL: CSV_IMPORT for CSV, STATIC_SEED for JSON.
+- Stop pagination when no new product IDs are returned.
+- Missing-session error now states no request was made and no longer suggests
+  a historical import as a substitute for live collection.
+No reference import was executed. Shared database code was not modified.
+
+TESTS:
+Three offline regression tests passed: no cookie causes neither HTTP nor save;
+page fetch timestamps and repeated-page stopping; both CSV flags and JSON
+reference mode preserve historical provenance. Fixtures were mocked only and
+were never saved to PostgreSQL or used as live evidence.
+
+NEXT PREREQUISITE:
+Configure an authorized Amazon Now session for Hyderabad 500006 locally in
+backend/.env (AMAZON_NOW_COOKIE) or the gitignored cookie pool file, then rerun
+the independent live command and verify the response's actual location/store.
+Current product-schema, location and five-product validation remain incomplete.

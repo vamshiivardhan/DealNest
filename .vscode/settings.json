@@ -1,0 +1,10 @@
+{
+  "files.exclude": {
+    "**/.venv": true,
+    "**/venv": true,
+    "**/node_modules": true,
+    "**/__pycache__": true,
+    "**/.DS_Store": true,
+    "**/dist": true
+  }
+}

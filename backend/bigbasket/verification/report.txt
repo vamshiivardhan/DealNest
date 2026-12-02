@@ -1,0 +1,116 @@
+BigBasket live access investigation — 1 December 2026
+
+RESULT: No confirmed authorized live access method found in the repository,
+configuration or public official sources checked. Investigation stopped without
+issuing any BigBasket product requests. No full sync, cookie generation, browser
+launch, proxy use, identity rotation or anti-bot bypass was performed.
+This does not establish that private partner APIs do not exist; access must be
+confirmed by BigBasket for DealNest's intended product/price comparison use.
+
+ACCESS METHODS AUDITED:
+1. HTTP collector in backend/bigbasket/sync.py:
+   GET https://www.bigbasket.com/listing-svc/v2/products
+   Parameters: type=pc, slug=<category>, page=<number>.
+   Example constructed URL (NOT requested this phase):
+   https://www.bigbasket.com/listing-svc/v2/products?type=pc&slug=fruits-vegetables&page=1
+   Cookie pool path: backend/bigbasket/bb_cookie_pool.txt — absent.
+   14 configured categories; 15 workers; page count from
+   tabs[0].product_info.number_of_pages; product-ID deduplication.
+   next_cookie rotates entries per request/attempt. 401/403 stops that request;
+   429 retries can select another cookie; concurrent requests do not globally
+   stop on a block. Thus the existing collector was not run.
+2. Playwright persistent Chrome at backend/.chrome_profile/bigbasket:
+   Visits homepage and /cl/<category>/; intercepts listing API responses.
+   Uses automation-hiding options and a navigator.webdriver override, checks
+   Akamai _abck state, and may seed location cookies. Not run.
+3. Selenium cookies.py launches concurrent incognito sessions with an
+   automation-hiding option and injects Hyderabad/location/context cookies.
+   Not run; no new cookie pool created.
+4. Unused ScraperAPI URL and embedded key constants exist in sync.py.
+   They are not a BigBasket-issued API or proof of data-access permission.
+   No external proxy service was contacted; credential value omitted here.
+5. CSV import and bundled data-bb.json seed are historical input paths only.
+   No CSV or static JSON product data was read/imported in this investigation.
+
+ENDPOINT/RESPONSE EVIDENCE:
+Previous outcome supplied by user: Akamai HTTP 403 Access Denied.
+The exact previous URL query, response body, reference ID and timestamp were
+not supplied and were not recovered from repository logs inspected. The endpoint
+above is established by current code, not a newly reproduced HTTP trace.
+New product HTTP requests: 0. New HTTP status/body: none.
+Categories processed: 0. Products fetched/saved: 0. No live JSON, five-product
+comparison, pricing, stock or location validation could be performed.
+
+OFFICIAL ACCESS RESEARCH:
+https://www.bigbasket.com/terms-and-conditions/
+https://www.bigbasket.com/fp/web/terms-and-conditions/
+Official terms section 10.9 restricts automated scraping/collection; section
+10.10 prohibits unauthorized access. Existing browser/cookie code does not
+establish an exception or a permitted API integration.
+https://www.bigbasket.com/fp/web/b2b-faq/
+Official business FAQ describes business purchasing and registration, not a
+licensed public catalog/price API. It lists Business@bigbasket.com for business
+support. No documented public product API, feed credentials, integration
+agreement or explicit collection permission was found in the sources checked.
+A business shopper account or consumer cookie alone would not establish
+permission for DealNest's automated data collection/republication.
+No messages were sent to BigBasket or anyone else.
+
+PARSING AUDIT (code only, not verified against a fresh response):
+Expects tabs[0].product_info.products; id, desc, brand.name, absolute_url,
+pricing.discount.mrp, pricing.discount.prim_price.sp, quantity/weight/w,
+images and availability.avail_status. Stock code '001' means available in the
+current parser; missing stock defaults to '001' and is therefore an assumption.
+Pack size can fall back to URL extraction. Prices <=0 are discarded; a missing
+MRP becomes 0 rather than a verified retail price.
+HTTP/browser location defaults to postcode 500028, BB NOW entry context 10,
+city cookie 3. Database default is only HYDERABAD; seed uses GUDIMALKAPUR.
+No response-derived physical store ID or confirmed delivery address is stored.
+Live capture does not currently attach per-response observed_at, and translation
+in sync_database does not forward it; shared upsert therefore defaults live
+observations to save time. Before authorized live activation this needs fixing
+and validation against the partner API/feed's actual schema and location model.
+
+DATABASE AUDIT:
+Command, from /Users/vamshij/Desktop/DealNest:
+backend/.venv/bin/python backend/bigbasket/verification/check_database.py
+The initial sandbox TCP connection was denied; an approved read-only rerun
+succeeded. SQL transaction explicitly SET TRANSACTION READ ONLY.
+Database: PostgreSQL 18.4, dealnest_db. Platform id 1, slug bigbasket.
+Listings: 18,555 total; 0 LIVE; 18,555 UNKNOWN/HISTORICAL.
+Locations:
+- HYDERABAD: 16,108
+- GUDIMALKAPUR: 622
+- SUBHAGRUHA SANVI KANDLAKOYA: 611
+- WAYANAD: 608
+- ASHOK NAGAR MANORAMA NILAYAM HYDERABAD: 606
+All observed_at values are NULL. imported_at exists independently.
+History: 24,017 UNKNOWN/HISTORICAL, non-synthetic; 0 LIVE; observed_at NULL.
+Duplicate platform UID groups: 0.
+Exact history duplicate groups: 0 (listing, recorded_at, observed_at, selling
+price, MRP and stock). Existing records have insufficient source evidence to
+classify individually as CSV_IMPORT or STATIC_SEED, so UNKNOWN/HISTORICAL was
+preserved. No rows were relabeled and no observation timestamps were invented.
+See database_audit.json for raw aggregate results and timestamp ranges.
+
+PROVENANCE FIXES:
+Only BigBasket files changed:
+- sync.py CSV CLI now passes source_type=CSV_IMPORT, data_status=HISTORICAL.
+- seed_data.py now passes source_type=STATIC_SEED, data_status=HISTORICAL.
+Previously both inherited shared persistence's LIVE default. These changes
+prevent future mislabeling; neither entry point was executed against real data.
+Shared upsert/models were inspected, not modified. sync_all was inspected, not
+executed: it uses the browser scraper and can fall back to historical CSV data;
+its CSV fallback already passes historical provenance and snapshot date if known.
+
+TEST COMMAND:
+backend/.venv/bin/python backend/bigbasket/verification/test_provenance.py
+Two mocked offline tests passed, with no HTTP, snapshot reads or DB writes.
+git diff --check also passed. No other retailer collector or frontend changed.
+
+RECOMMENDED NEXT STEP:
+Ask BigBasket business/partnership support for written approval and a supported
+product/price/availability API or licensed feed for DealNest, including permitted
+use, credentials, rate limits and explicit postcode/store mapping. Keep BigBasket
+historical/unavailable until such access exists. Then implement the authorized
+schema and fetch timestamps and run one limited request before any full sync.

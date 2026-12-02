@@ -1,0 +1,37 @@
+[
+  {
+    "uid": "24056073",
+    "api_price": 119,
+    "rendered_price": 119,
+    "method": "actual React ProductCard server render",
+    "website_verified": false
+  },
+  {
+    "uid": "24074376",
+    "api_price": 80,
+    "rendered_price": 80,
+    "method": "actual React ProductCard server render",
+    "website_verified": false
+  },
+  {
+    "uid": "7517574",
+    "api_price": 318,
+    "rendered_price": 318,
+    "method": "actual React ProductCard server render",
+    "website_verified": false
+  },
+  {
+    "uid": "7521135",
+    "api_price": 135,
+    "rendered_price": 135,
+    "method": "actual React ProductCard server render",
+    "website_verified": false
+  },
+  {
+    "uid": "7534101",
+    "api_price": 189,
+    "rendered_price": 189,
+    "method": "actual React ProductCard server render",
+    "website_verified": false
+  }
+]
