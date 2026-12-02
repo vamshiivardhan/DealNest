@@ -1,0 +1,111 @@
+JioMart live verification — 1 December 2026
+
+RESULT: Live JCP collection and PostgreSQL persistence verified for Hyderabad
+500006, quickcommerce store 3767 (configured TZUM). All 68 configured JCP
+categories completed across the primary run and targeted resume. 66 populated;
+packaged_ice_cream_frozen and childrens_books returned no products. Trex is not
+working: its existing endpoint returned HTTP 404.
+
+COMMANDS (working directory /Users/vamshij/Desktop/DealNest):
+backend/.venv/bin/python backend/jiomart/sync.py --limit-categories 1
+backend/.venv/bin/python -u backend/jiomart/verify_live.py > backend/jiomart/verification/live_run.log 2>&1
+backend/.venv/bin/python -u backend/jiomart/verify_live.py --start-category 54 --output-prefix resume > backend/jiomart/verification/resume_run.log 2>&1
+
+The first command initially failed inside the sandbox (DNS resolution). It was
+rerun with approved network/PostgreSQL access and returned 129 products from
+ice_cream_frozen, with 9 created, 120 updated, and 31 history snapshots.
+The verifier calls the real sync_live collector; it does not read product files.
+Category JSON is endpoint configuration, not product data.
+
+API AND AUDIT:
+GET https://store1.jiomartjcp.com/ext/vertex/application/api/v1.0/products
+Filters: department:groceries, l1/l2 category, journey:quickcommerce,
+store_ids:3767; page_id=*, page_no increments, page_size=40, page_type=number,
+sort_on=popular. Pagination follows page.has_next and stops when no new usable
+UIDs are returned. Server pages may contain fewer than the requested 40 items.
+JCP parsed uid, name, brand.name, price.effective.min, price.marked.min,
+sellable, images and slug. Pack extraction rejects unit-price net_quantity
+strings (e.g. 212.00/kg) and extracts the actual pack from the title.
+The five validation responses explicitly include quickcommerce store_id 3767
+with matching store-specific price and is_sellable values.
+
+No JIOMART_COOKIE, AUTH_TOKEN, FP_SIGNATURE, FP_DATE, USER_ID or VISITOR_ID was
+configured, and no cookie file existed. The existing public requests with
+location headers succeeded without these optional credentials. No authentication,
+anti-bot or access restriction was bypassed; no browser session was manufactured.
+
+POST https://www.jiomart.com/trex/search
+Existing fallback uses category IDs, regional/store filters, pageSize=50,
+nextPageToken (maximum 20 pages) and first-variant buybox prices, choosing a store
+from PRIORITY_STORES. This fallback was not verified for product/location accuracy
+because all 55 attempted requests returned 404. The 96 configured Trex categories
+are fallback configuration, not additional successful categories.
+
+REQUEST RESULTS:
+Primary run: 385 HTTP 200 JSON responses, one HTTP 400 JSON response on dining
+page 5, then 55 Trex HTTP 404 responses. Original code wrongly classified 400 as
+auth/signature rejection and abandoned the remaining JCP categories. The original
+400 body was not retained, so its exact cause is unknown. One direct recheck of
+the identical URL returned 200 JSON (retained in dining_error.json, despite name).
+Fixed classification to reserve auth rejection for 401/403. No retry mechanism
+or protection bypass was introduced. Targeted resume: 31 HTTP 200 JSON responses.
+No JSON decoding errors or parsing exceptions occurred. Primary/resume captured
+4,559 raw item appearances and saved 4,554 item appearances, including 48 retried
+dining records. The five-item difference is filtering/deduplication; the initial
+audit did not distinguish its reasons. Unique successfully saved products: 4,506.
+
+PERSISTENCE:
+Primary: 4,284 processed, 824 created, 3,460 updated, 887 history snapshots.
+Resume: 270 processed, 215 created, 55 updated, 214 history snapshots.
+Including initial smoke run: 1,048 created listings and 1,132 history snapshots.
+PostgreSQL 18.4 / dealnest_db, final JioMart listing count 4,602:
+- 4,506 source_platform=jiomart, source_type=LIVE, data_status=LIVE.
+- 96 legacy UNKNOWN/HISTORICAL listings remain; they were not relabeled live.
+- No duplicate platform UIDs; zero invalid live provenance/timestamp rows.
+- LIVE observed_at range (UTC): 2026-12-01 08:57:43.709186 to 09:19:58.666637.
+- LIVE imported_at range (UTC): 2026-12-01 09:10:42.206019 to 09:20:10.476131.
+  These are separate page-observation and database-save timestamps, stored as
+  naive UTC by the existing schema. Local IST is UTC+05:30.
+- Price history: 1,132 LIVE/non-synthetic plus 3,579 UNKNOWN/HISTORICAL/non-synthetic.
+- Zero exact history duplicates when listing, observed_at, recorded_at, price,
+  MRP and stock are included. Nine legacy groups repeat values with null observed_at
+  but different recorded_at; these are not proven duplicate observations.
+- Existing shared history only appends for initial/changed selling prices. It does
+  not append on unchanged price, MRP-only or availability-only changes; consequently
+  not every current live listing has a new live history snapshot.
+
+FIXES:
+backend/jiomart/sync.py now attaches actual per-page fetch timestamps to live
+items, marks standalone --from-reference imports CSV_IMPORT/HISTORICAL, and no
+longer treats HTTP 400 as authentication failure. No reference import was executed.
+Added live verification harness and three offline regression checks. Shared DB,
+sync_all, frontend and Amazon Now code were not changed by this task.
+sync_all was audited but not executed: its CLI can trigger CSV fallback and global
+deduplication, so it was unsuitable for an isolated live-only verification.
+
+VALIDATION:
+The five rows below compare fresh API responses from this run with committed
+PostgreSQL records using UID, pack and Hyderabad/store 3767. All price, MRP, pack,
+availability and brand checks passed. Prices are observations at the recorded time,
+not a guarantee about future prices. API in-stock flags are not a checkout test.
+
+24056073 | Kwality Wall's Blushing Strawberry Ice Cream 700 ml (Carton) | API/DB price 119/119.0 | MRP 140/140.0 | pack 700 ml/700 ml | in stock True/True | PASS
+
+7517574 | Hyfun French Fries 1.5 kg | API/DB price 318/318.0 | MRP 400/400.0 | pack 1.5 kg/1.5 kg | in stock True/True | PASS
+
+7534101 | McCain Smiles Value Pack 750 g | API/DB price 189/189.0 | MRP 281/281.0 | pack 750 g/750 g | in stock True/True | PASS
+
+7521135 | McCain Aloo Tikki 400 g | API/DB price 135/135.0 | MRP 135/135.0 | pack 400 g/400 g | in stock True/True | PASS
+
+24074376 | Baskin Robbins Honey Nut Crunch Ice Cream 100 ml | API/DB price 80/80.0 | MRP 90/90.0 | pack 100 ml/100 ml | in stock True/True | PASS
+
+TESTS:
+backend/.venv/bin/python backend/tests/test_pack_extraction.py — passed
+backend/.venv/bin/python backend/tests/test_freshness_tracking.py — 6 passed
+backend/.venv/bin/python backend/tests/test_jiomart_provenance.py — 3 passed
+py_compile and git diff --check — passed.
+pytest was not installed; existing scripts were executed directly.
+
+Evidence: live_evidence.json, resume_evidence.json, five_product_validation.json,
+live_run.log, resume_run.log, dining_error.json in this directory. No captured
+product response file was used as collection or database input.

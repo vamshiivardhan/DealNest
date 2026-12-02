@@ -1,0 +1,88 @@
+{
+  "checked_at_utc": "2026-12-01T10:14:20.895126",
+  "configured_categories": 14,
+  "cookie_pool_exists": false,
+  "endpoint": "https://www.bigbasket.com/listing-svc/v2/products",
+  "product_requests_made": 0,
+  "database": {
+    "current_database": "dealnest_db",
+    "version": "PostgreSQL 18.4 (Homebrew) on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit"
+  },
+  "platforms": [
+    {
+      "id": 1,
+      "name": "BigBasket",
+      "internal_code": "bigbasket"
+    }
+  ],
+  "listings": [
+    {
+      "source_platform": "bigbasket",
+      "source_type": "UNKNOWN",
+      "data_status": "HISTORICAL",
+      "location": "ASHOK NAGAR MANORAMA NILAYAM HYDERABAD",
+      "count": 606,
+      "first_observed": null,
+      "last_observed": null,
+      "first_imported": "2026-11-29 06:02:52.644683",
+      "last_imported": "2026-12-01 06:56:54.372731"
+    },
+    {
+      "source_platform": "bigbasket",
+      "source_type": "UNKNOWN",
+      "data_status": "HISTORICAL",
+      "location": "GUDIMALKAPUR",
+      "count": 622,
+      "first_observed": null,
+      "last_observed": null,
+      "first_imported": "2026-11-29 06:02:52.638360",
+      "last_imported": "2026-12-01 06:56:54.372729"
+    },
+    {
+      "source_platform": "bigbasket",
+      "source_type": "UNKNOWN",
+      "data_status": "HISTORICAL",
+      "location": "HYDERABAD",
+      "count": 16108,
+      "first_observed": null,
+      "last_observed": null,
+      "first_imported": "2026-12-01 06:48:34.703648",
+      "last_imported": "2026-12-01 06:56:54.372784"
+    },
+    {
+      "source_platform": "bigbasket",
+      "source_type": "UNKNOWN",
+      "data_status": "HISTORICAL",
+      "location": "SUBHAGRUHA SANVI KANDLAKOYA",
+      "count": 611,
+      "first_observed": null,
+      "last_observed": null,
+      "first_imported": "2026-11-29 06:02:52.419481",
+      "last_imported": "2026-12-01 06:56:54.372731"
+    },
+    {
+      "source_platform": "bigbasket",
+      "source_type": "UNKNOWN",
+      "data_status": "HISTORICAL",
+      "location": "WAYANAD",
+      "count": 608,
+      "first_observed": null,
+      "last_observed": null,
+      "first_imported": "2026-11-29 06:02:52.641359",
+      "last_imported": "2026-12-01 06:56:54.372731"
+    }
+  ],
+  "duplicate_uids": [],
+  "history": [
+    {
+      "source_platform": "bigbasket",
+      "source_type": "UNKNOWN",
+      "data_status": "HISTORICAL",
+      "is_synthetic": false,
+      "count": 24017,
+      "first_observed": null,
+      "last_observed": null
+    }
+  ],
+  "history_duplicate_groups": []
+}

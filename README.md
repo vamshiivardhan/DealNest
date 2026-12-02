@@ -1,46 +1,57 @@
 # DealNest
 
-DealNest is an online grocery price-intelligence platform. The backend uses FastAPI, PostgreSQL, and SQLAlchemy. Sample price snapshots are provided for the comparison script; the frontend is planned in React.
+DealNest compares online grocery listings. The React/Vite frontend reads current
+listings from a FastAPI API backed by PostgreSQL.
 
 ## Repository layout
 
 ```text
 backend/
-  app/           FastAPI application, database setup, and ORM models
-  scripts/       Data and price comparison scripts
-  alembic/       PostgreSQL schema migrations
-  requirements.txt
-data/            Safe sample price snapshots
-frontend/        React application (planned)
+  api/         FastAPI application
+  db/          Database connection and SQLAlchemy models
+  bigbasket/   BigBasket sync, cookie, and seed scripts plus sample data
+  dmart/       DMart sync and category list
+frontend/      React/Vite application
 ```
 
-## Backend setup
+## Run locally on macOS
 
-From the repository root, create a virtual environment and install dependencies:
+Start each service in its own Terminal tab. PostgreSQL only needs to be started
+once per reboot. The commands below use the Homebrew PostgreSQL 18 installation
+and the system Python already set up on this Mac.
+
+**1. Start PostgreSQL** (skip this if it is already running):
 
 ```bash
-python -m venv backend/.venv
-source backend/.venv/bin/activate  # Windows: backend\\.venv\\Scripts\\activate
-pip install -r backend/requirements.txt
+/opt/homebrew/opt/postgresql@18/bin/pg_ctl -D /opt/homebrew/var/postgresql@18 -l /opt/homebrew/var/postgresql@18/server.log start
 ```
 
-Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL` to your PostgreSQL connection string. Start the API from the repository root:
-
-```bash
-uvicorn app.main:app --reload --app-dir backend
-```
-
-The health endpoint is at `http://127.0.0.1:8000/health` and API docs are at `http://127.0.0.1:8000/docs`.
-
-Apply the schema migrations from `backend/` after confirming `DATABASE_URL` points to the intended database:
+**2. Start the API** from the repository root:
 
 ```bash
 cd backend
-alembic upgrade head
+PYDANTIC_DISABLE_PLUGINS=__all__ /Library/Frameworks/Python.framework/Versions/3.11/bin/python3.11 -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Compare the included morning and evening sample prices from the repository root:
+**3. Start the frontend** in another Terminal tab:
 
 ```bash
-python backend/scripts/compare_prices.py
+cd frontend
+npm run dev -- --host 127.0.0.1 --port 5174 --strictPort
 ```
+
+Open <http://127.0.0.1:5174/>. The frontend calls the API at
+<http://127.0.0.1:8000/>; check <http://127.0.0.1:8000/health> if it cannot
+load deals. This Mac has `DATABASE_URL` configured in `backend/.env`; for a new
+setup, set it to a local PostgreSQL database named `dealnest_db`. API startup
+creates missing tables.
+
+From `backend/`, seed sample data with `python3 bigbasket/seed_data.py`. Generate
+BigBasket cookies with `python3 bigbasket/cookies.py` and sync listings with
+`python3 bigbasket/sync.py`. The cookie pool is kept in
+`backend/bigbasket/bb_cookie_pool.txt` and ignored by Git.
+
+Run the DMart Hyderabad sync from `backend/` with
+`python3 dmart/sync.py`; use `--limit-categories 2` for a short test sync.
+
+Run the frontend with `npm install` and `npm run dev` from `frontend/`.

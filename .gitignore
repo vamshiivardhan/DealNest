@@ -19,14 +19,14 @@ node_modules/
 dist/
 build/
 .next/
+frontend/dist/
 
 # Environment and local configuration
-.env
-.env.*
-!.env.example
+**/.env
 
 # Scraper artifacts and local snapshots
-*cookie_pool*.txt
+**/bb_cookie_pool.txt
+backend/bigbasket/bb_cookie_pool.txt
 *cookie*.json
 daily_data/
 drops/
@@ -34,4 +34,11 @@ drops/
 # Editors and operating systems
 .DS_Store
 .idea/
-.vscode/
+backend/blinkit/blinkit_cookie_pool.txt
+**/blinkit_cookie_pool.txt
+**/amazon_cookie_pool.txt
+backend/amazon_now/amazon_cookie_pool.txt
+**/jiomart_cookie.txt
+backend/jiomart/jiomart_cookie.txt
+**/.chrome_profile/
+backend/.chrome_profile/

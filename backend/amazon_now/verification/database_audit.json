@@ -1,0 +1,49 @@
+{
+  "checked_at_utc": "2026-12-01T10:08:03.114834",
+  "configured_categories": 32,
+  "env_cookie_present": false,
+  "cookie_pool_exists": false,
+  "usable_cookie_present": false,
+  "endpoint": "https://www.amazon.in/tez/browse/category",
+  "first_category": {
+    "node_id": "204869810031",
+    "name": "Fresh_Vegetables"
+  },
+  "database": {
+    "current_database": "dealnest_db",
+    "version": "PostgreSQL 18.4 (Homebrew) on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit"
+  },
+  "platforms": [
+    {
+      "id": 4,
+      "name": "Amazon Now",
+      "internal_code": "amazon-now"
+    }
+  ],
+  "listings": [
+    {
+      "source_platform": "amazon-now",
+      "source_type": "UNKNOWN",
+      "data_status": "HISTORICAL",
+      "location": "Hyderabad (500006)",
+      "count": 5939,
+      "first_observed": null,
+      "last_observed": null,
+      "first_imported": "2026-12-01 05:42:59.108241",
+      "last_imported": "2026-12-01 06:56:54.372778"
+    }
+  ],
+  "duplicate_uids": [],
+  "history": [
+    {
+      "source_platform": "amazon-now",
+      "source_type": "UNKNOWN",
+      "data_status": "HISTORICAL",
+      "is_synthetic": false,
+      "count": 7808,
+      "first_observed": null,
+      "last_observed": null
+    }
+  ],
+  "history_duplicate_groups": []
+}
