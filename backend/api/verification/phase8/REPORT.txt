@@ -1,0 +1,145 @@
+Phase 8 — Price accuracy investigation (1 December 2026)
+
+Conclusion
+The reported individual website mismatch cannot be conclusively attributed: no
+specific failing product was supplied and the five selected retailer pages were
+inaccessible through the web tool. No website price is invented or certified.
+The investigation does establish concrete accuracy defects and fixes below.
+
+Confirmed defects
+1. Blinkit build_headers randomly chose three coordinate pairs but every saved
+   listing was labelled Hyderabad (500006). Store evidence was not retained.
+   This can mix dark-store prices. Default coordinates are now fixed to the
+   configured 17.383259, 78.4385922. Missing actual store evidence still prevents
+   certified comparisons. Existing ambiguous records are not relabelled.
+2. DMart parses SKU-level priceSALE and skuUniqueID but generates a parent product
+   URL shared across SKUs. That URL does not guarantee the website's selected
+   pack. It is now explicitly VARIANT_UNVERIFIED with a pack-selection warning;
+   no undocumented SKU query parameter was invented.
+3. upsert used import time as observation time for LIVE items lacking timestamps.
+   It now preserves unknown observation time as null. DMart and Blinkit capture
+   fetch timestamps; JioMart already captured them. Unknown observations are
+   rejected from LIVE API results by the existing provenance gate.
+4. The UI showed current_price but hid API integrity, freshness, pack, and store
+   uncertainty. It also selected only the first offer for each retailer, hiding
+   multiple-store candidates. Cards now show all returned offers with provenance
+   and scope labels. Historical history series are labelled and keyed separately.
+5. Open UI state did not refresh after sync until a filter change/remount. It now
+   refreshes each minute and on focus, aborts obsolete requests, clears obsolete
+   results on reload, and requests no-store responses. FastAPI sends no-store.
+   No pre-existing server response cache was found. This is a stale-state fix,
+   not evidence that HTTP caching caused the reported price difference.
+6. JioMart JCP used the aggregate effective.min without checking the store-level
+   price_list. It now selects the sole standard quickcommerce entry for store
+   3767, rejects other-store/conditional/ambiguous entries and price ranges, and
+   persists actual store evidence. Responses without price_list remain unverified.
+   TREX retains the selected store code but does not certify a zone fallback as
+   delivery-store evidence. JCP source quantity continues through the existing
+   parser; unit-price strings such as 0.17/ml are not pack sizes.
+7. Blinkit's fallback URL lacked /prid/. It now includes the source ID in the
+   established /prn/x/prid/{id} form. API links are restricted to known HTTPS
+   retailer hosts; Blinkit/JioMart IDs must match the listing. Parent DMart links
+   remain explicitly unverified at variant level.
+
+Complete traced example
+Kwality Wall's Blushing Strawberry Ice Cream 700 ml (Carton), JioMart UID 24056073:
+- Earlier retained raw response: effective min=max 119; marked min=max 140.
+- price_list identifies store 3767, quickcommerce, discount_price_type=standard.
+- Parser selected selling=119, mrp=140; quantity extracted as 700 ml.
+- PostgreSQL listing 8238: current_selling_price=119, current_mrp=140.
+- Actual observed_at: 2026-12-01 08:57:43.709186 UTC (14:27:43.709186 IST).
+- imported_at: 2026-12-01 09:10:42.206019 UTC; this is not the observation time.
+- Current source_quantity, source_brand, store_id and location_verified are null
+  in the stored row despite their presence in earlier source evidence. They were
+  not backfilled from a canonical product or from assumption.
+- FastAPI HTTP 200 returns current_price=119, mrp=140, no certified lowest price,
+  and missing-source/scope integrity issues. All five exact searches were checked.
+- Frontend fetch passes that response to the actual ProductCard; React render
+  contains INR 119 and the same stored product URL. There is no price arithmetic
+  or MRP fallback in this path.
+- External URL ends in 24056073, but does not establish a browser delivery store.
+  Exact page open failed; current website price and offer conditions unavailable.
+Thus no numeric transformation was found from this captured API response through
+PostgreSQL, FastAPI and the card. The loss is source scope/provenance and misleading
+presentation, not demonstrated MRP substitution in this example.
+
+Five-product controlled validation
+All five are JioMart, an existing verified-live collector. The retailer column is
+not a claim that the individual website session was verified. API response prices
+below are from the retained real response in jiomart/verification/live_evidence.json,
+not a new fetch. A fresh request could not run: no authorized cookie was available.
+
+UID      | Exact source product name                                      | Pack   | Prior raw API | DB now | FastAPI | Actual card render | Website
+24056073 | Kwality Wall's Blushing Strawberry Ice Cream 700 ml (Carton)    | 700 ml | 119           | 119    | 119     | 119                | unavailable
+7517574  | Hyfun French Fries 1.5 kg                                      | 1.5 kg | 318           | 318    | 318     | 318                | unavailable
+7534101  | McCain Smiles Value Pack 750 g                                 | 750 g  | 189           | 189    | 189     | 189                | unavailable
+7521135  | McCain Aloo Tikki 400 g                                        | 400 g  | 135           | 135    | 135     | 135                | unavailable
+24074376 | Baskin Robbins Honey Nut Crunch Ice Cream 100 ml               | 100 ml | 80            | 80     | 80      | 80                 | unavailable
+
+Prices are INR. All five original observations have timestamp
+2026-12-01 08:57:43.709186 UTC. Original API price_list store=3767; request target=
+Hyderabad 500006. All five current DB location labels=Hyderabad (500006), but
+store_id and source_quantity are null. The pack column above is source evidence,
+not falsely certified DB evidence. Browser postcode/store, login, membership,
+coupon/bank/first-order/quantity offers could not be checked. Original source
+entries say standard; this does not prove present website offer conditions.
+Only the internal captured-price flow is validated. No website match is claimed.
+
+Before/after
+Stored and returned amounts remain 119→119, 318→318, 189→189, 135→135, 80→80.
+Before: unqualified card amounts; scope and integrity metadata hidden.
+After: last-observed amounts, age and missing pack/store evidence visible,
+not-a-certified-comparison warning, retailer location/offer confirmation reminder.
+Before amounts are established by stored data and inspected prior render code;
+no before browser screenshot was captured. After checks render the actual React
+component, not an invented UI value; browser-pixel verification was not performed.
+
+Files changed for this phase
+backend/blinkit/sync.py — fixed coordinates, observation times, fallback URL.
+backend/dmart/sync.py — response observation time and request store scope.
+backend/jiomart/sync.py — exact standard store price, range rejection, scope evidence.
+backend/db/upsert.py — removed fabricated observation timestamp.
+backend/api/integrity.py — retailer link identity/host validation.
+backend/api/main.py — link metadata, condition uncertainty, no-store responses.
+frontend/src/App.jsx — scope/freshness/history labels, all-store offers, refresh.
+frontend/src/priceIntegrity.js — tested selling-price presentation, null guard.
+frontend/package.json — test command.
+backend/tests/test_price_accuracy.py — new boundary regression tests.
+frontend/tests/prices.test.mjs — actual card rendering regression tests.
+frontend/tests/validate-render.mjs — repeatable five-product rendering check.
+backend/api/verification/phase8/ — report, read-only validation script and evidence.
+backend/db/models.py was inspected; existing fields suffice; no schema change.
+Existing unrelated working-tree changes were preserved.
+
+Validation
+All existing backend tests plus additions: 24 unittest cases + 16 function tests
+= 40 passed, 0 failed. Includes stale observation, historical/live separation,
+MRP/selling price, exact pack/variant identity, missing-location certification,
+store selection, conditional discount exclusion and missing observation time.
+Frontend: 4 passed, 0 failed, using actual ProductCard rendering. Build and lint
+passed. The initial new frontend test harness invocation failed because of its
+root/listening configuration; corrected to run without a listening server and
+all final tests passed. See tests.log for backend execution.
+
+Evidence files
+- database.json: read-only PostgreSQL snapshot (before, unchanged by this phase).
+- api.json: actual FastAPI HTTP response bodies for five exact-product searches.
+- validation.json: original raw source evidence, HTTP/cache metadata, unavailable
+  fresh API and website statuses.
+- rendered.json and UID.html: actual React server-rendered product cards.
+- validate.py: repeatable read-only API/source availability check; no price writes.
+
+Remaining limitations
+An accessible authorized retailer session at the identical store/pack/variant is
+still needed to determine the exact reported external price discrepancy. No
+retailer access restrictions were bypassed. No production sync, price mutation,
+or evidence backfill was performed. Existing incomplete listings remain flagged
+until a new authorized sync supplies actual source evidence. Fixed coordinates
+alone do not prove a Blinkit dark store. DMart's exact variant deep-link mechanism
+remains unverified. Website location is independently chosen by its session;
+product links cannot certify it. API LIVE means a qualifying observation within
+the configured 24-hour default, not a real-time checkout guarantee. Some frontend
+warnings intentionally remain even for live data because checkout conditions are
+unknown. BigBasket and Amazon Now imported/reference data remain excluded from
+verified-live comparison; their parsers were inspected and no website parity was
+claimed for them.

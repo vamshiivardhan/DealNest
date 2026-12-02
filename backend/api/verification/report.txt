@@ -1,0 +1,168 @@
+DealNest Phase 7 — Unified API and Data Integrity Audit
+1 December 2026
+
+OUTCOME
+The API now separates live and historical observations and refuses to award a
+lowest-price winner on uncertain source identity, stale observations or unverified
+store/location evidence. All 10,356 existing LIVE listings remain visible in the
+default live view at the time of verification. However, none currently have enough
+persisted per-listing brand/pack/store evidence to be certified as an exact
+cross-retailer match. multi_store_only=true therefore currently returns [].
+This is a deliberately conservative result, not a claim that live collection failed.
+
+ARCHITECTURE AND ROUTES
+FastAPI + SQLAlchemy + PostgreSQL. canonical_products is the shared product table;
+store_listings holds retailer UIDs/current observations; price_history holds
+observations and synthetic legacy points; platforms identifies retailers.
+backend/db/upsert.py performs normalization, fuzzy canonical matching and persistence.
+backend/db/merge_products.py additionally merges canonical products by normalized
+names, token sets and fuzzy similarity. These links are candidate matches, not
+sufficient evidence for exact product equivalence.
+
+Existing /deals and /products/compare (and their /api/v1 aliases) share the
+comparison handler. Search was already available through q/search on these routes.
+Added /products/search and /api/v1/products/search aliases, retaining existing routes.
+History: /products/{product_id}/history and /api/v1/products/{product_id}/history.
+/health, /platforms and /locations and their existing aliases remain available.
+Moved database initialization from module import to FastAPI lifespan startup;
+importing the API for a read-only audit or isolated tests no longer writes the DB.
+
+COMPARISON API CONTRACT
+- data_scope=LIVE (default), HISTORICAL, or ALL.
+- Default location: Hyderabad (500006). Explicit location=all locations exposes
+  other location groups separately; it never merges locations into one comparison.
+- max_age_seconds=86400 by default, configurable 1..2592000. This is an explicit
+  presentation freshness policy, not an assertion of retailer update frequency.
+- include_stale=false by default. true exposes stale live-origin observations
+  with is_stale=true; they still cannot influence lowest-price/price-drop ranking.
+- platform/platform_id restrict the returned offers; amazon_now accepts the
+  existing canonical amazon-now slug. store_id can restrict a physical store.
+- multi_store_only or min_stores>1 requires independently eligible retailer offers.
+- Existing limit/skip pagination remains; comparison_key distinguishes rows sharing
+  a canonical product ID but having different source identity/status/location.
+- Offers expose retailer, UID, source title/brand/pack, price/MRP/discount, stock,
+  location/store, provenance, observed/imported timestamps, age, stale flag,
+  match_status, comparison_eligible and integrity_issues.
+- Canonical brand/pack is explicitly labeled canonical/unverified; it is not copied
+  into missing source fields. delivery_charge is null because none is persisted.
+- Invalid/non-positive/non-finite prices render null with an integrity issue.
+  Missing/invalid MRP or MRP below selling price yields no invented discount.
+- LIVE requires an approved retailer (blinkit/dmart/jiomart), consistent
+  source_platform, LIVE/AUTHORIZED_API source_type, LIVE status and valid observed
+  and imported timestamps. Inconsistent live claims render UNAVAILABLE in ALL.
+  Amazon Now/BigBasket cannot enter the live view solely by being mislabeled LIVE.
+- last_updated is retained for compatibility but never drives status, freshness,
+  duplicate selection or last_seen. Age uses stored observed_at only.
+
+MATCHING AND LOCATION FIXES
+Strict source brand + source name (retaining variant/flavour/descriptive words) +
+pack structure is required; no fuzzy score establishes an exact API comparison.
+Unit-equivalent 1000 g/1 kg and 500 g/0.5 kg can match, but 500 g/1 kg cannot.
+2 x 500 g is distinct from one 1 kg pack; mass and volume are not interchangeable.
+Missing/ambiguous quantities or conflicting title/quantity evidence are uncertain.
+Unknown identity rows remain separate, even if linked to the same canonical ID.
+Same-platform duplicate UID/location/store records select newest observed_at,
+not the cheapest price or latest import. Multiple candidate stores/UIDs from one
+retailer are retained and flagged rather than silently selecting a winner.
+
+Blinkit request_headers chooses among THREE coordinate pairs for requests but its
+save path labels all records Hyderabad (500006). Actual request coordinates/dark
+store IDs were not retained. All 4,148 current live Blinkit offers are flagged
+rotating_location_pool_not_preserved and excluded from exact comparison ranking.
+No attempt was made to infer their original dark store from the postcode label.
+Other current live listings also lack persisted per-offer store proof. Prior
+JioMart verification established a request store, but that evidence was not
+backfilled into every listing or history point.
+
+Added nullable source_brand, source_quantity, store_id and location_verified to
+store_listings, plus location/store_id to price_history. No old rows were
+backfilled. Future upserts retain supplied source brand/pack and explicit store
+and location evidence. Verified retailer collectors were not modified or run.
+Upsert lookup is now scoped by UID + platform + location + store; it no longer
+falls back to another location's UID. History selection is scoped to the listing,
+not merely shared canonical product/platform. Older live observations cannot
+overwrite a newer current price. Timezone-aware inputs are converted to UTC.
+
+HISTORY AND DEALS
+Synthetic points are excluded by default and can never drive previous_price or
+price drops. Null/unknown synthetic flags are also excluded by default.
+History accepts data_scope (default ALL), location and store_id, and returns
+separate series by retailer, status, location, store and listing ID.
+Unverifiable historical scope remains null; it is not borrowed from current rows.
+History rows with inconsistent product/platform links to their listing are
+excluded, not repaired or deleted. Previous prices require earlier genuine LIVE
+observations for the same listing/location/store and matching product/platform.
+The existing persistence policy still records initial/changed selling prices;
+MRP-only or stock-only changes do not create a price-history point.
+
+DATABASE RESULTS (PostgreSQL 18.4, dealnest_db)
+Retailer       LIVE listings    HISTORICAL listings
+Blinkit            4,148              12,198
+DMart              1,702               1,021
+JioMart            4,506                  96
+Amazon Now             0               5,939
+BigBasket              0              18,555
+TOTAL             10,356              37,809
+All historical records have UNKNOWN source_type and null observed_at. All
+listing groups have imported_at populated. No platform/UID/location duplicate
+groups were found in the initial audit.
+
+LIVE history: Blinkit 3,530; DMart 1,221; JioMart 1,132; Amazon Now/BigBasket 0.
+Historical history: Blinkit 22,278; DMart 3,211; JioMart 3,579; Amazon Now 7,808;
+BigBasket 24,017. All audited history is is_synthetic=false.
+All LIVE selling prices were positive/finite; MRP was present and >= selling
+price; stock flags were non-null. No delivery-charge data is stored.
+JioMart observed_at differs from imported_at. All 4,148 Blinkit and 1,702 DMart
+rows have identical observed/imported times; their audited collectors currently
+rely on upsert's save-time default. The API flags fetch_time_not_separately_recorded.
+These values were preserved, not presented as independently proven fetch times.
+
+1,280 historical listings lack canonical-product links and are omitted by the
+existing product join, while remaining in the database: Amazon Now 557, BigBasket
+279, Blinkit 421, DMart 19, JioMart 4. Thus historical API offers across all locations
+number 36,529, versus 37,809 historical DB listings.
+3,225 history rows have inconsistent product/platform linkage; excluded from API
+history/price drops without mutation. These require a separate evidence-based
+repair, not automatic rematching during this audit.
+
+LIVE count/provenance/timestamp-range checks before and after schema preparation
+match. No prices, timestamps, labels or historical records were rewritten/deleted.
+The only production database write was six nullable schema additions.
+
+TESTS AND EXACT COMMANDS (project root)
+backend/.venv/bin/python backend/api/verification/audit_database.py
+backend/.venv/bin/python backend/api/verification/prepare_schema.py
+backend/.venv/bin/python backend/tests/run_suite.py > backend/api/verification/tests.log 2>&1
+backend/.venv/bin/python backend/api/verification/verify_api.py
+
+Database commands used approved access to local PostgreSQL; audits explicitly
+SET TRANSACTION READ ONLY. prepare_schema.py only adds missing nullable columns.
+35 tests pass: 11 existing function tests plus 24 unittest cases, including 16 new
+API-integrity tests. No failed/skipped test files. The existing synthetic-history
+test was updated to expect explicitly separated provenance series. The first run
+caught that old single-series assertion; the updated contract now passes.
+pytest/httpx were not installed. run_suite.py discovers existing function tests
+and unittest cases without installing dependencies. HTTP route defaults, query
+validation and JSON serialization were exercised directly through the FastAPI
+ASGI interface against isolated SQLite data; real PostgreSQL was exercised through
+the same handlers in a read-only transaction. No synthetic fixture was saved to
+PostgreSQL. py_compile and git diff --check passed.
+
+EXAMPLE REQUESTS
+GET /api/v1/products/compare?q=Gold%20Drop%20Sunflower
+GET /api/v1/products/search?q=Tata%20Salt&data_scope=HISTORICAL
+GET /api/v1/deals?data_scope=LIVE&multi_store_only=true
+GET /api/v1/products/2439/history?data_scope=LIVE
+Full real-data response examples: api_examples.json. Validation counts:
+api_validation.json. These are exported observations, not collection inputs.
+
+NEXT STEP / LIMITATIONS
+Keep LIVE observation status distinct from exact-match eligibility. To enable
+safe multi-retailer winners, capture per-listing source brand, full pack/variant,
+actual API response time, and actual request/response store/delivery scope on the
+next authorized collector run. Blinkit must preserve/pin location rather than
+collapse its pool. Pass location_verified only when independently established.
+Do not bulk-copy canonical metadata or set store IDs from retailer-wide guesses.
+Repair orphan listings/history links only with original source evidence.
+Current exact comparison coverage is zero; this audit does not hide that limitation.
+Frontend files and all retailer collectors were left unchanged in this phase.

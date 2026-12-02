@@ -1,0 +1,130 @@
+[
+  {
+    "node_id": "204869810031",
+    "name": "Fresh_Vegetables"
+  },
+  {
+    "node_id": "204869793031",
+    "name": "Fresh_Fruits"
+  },
+  {
+    "node_id": "204869998031",
+    "name": "Dairy_Bread_Eggs"
+  },
+  {
+    "node_id": "204870002031",
+    "name": "Rice_Atta_Dal"
+  },
+  {
+    "node_id": "204869992031",
+    "name": "Oils_Ghee_Masala"
+  },
+  {
+    "node_id": "204870300031",
+    "name": "Chicken_Meat_Fish"
+  },
+  {
+    "node_id": "205022626031",
+    "name": "Pastes_Sauces"
+  },
+  {
+    "node_id": "204905828031",
+    "name": "Breakfast_Foods"
+  },
+  {
+    "node_id": "204924530031",
+    "name": "Chips_Munchies"
+  },
+  {
+    "node_id": "204924543031",
+    "name": "Chocolates_Ice_cream"
+  },
+  {
+    "node_id": "204924538031",
+    "name": "Drinks_Juices"
+  },
+  {
+    "node_id": "204924535031",
+    "name": "Coffee_Tea"
+  },
+  {
+    "node_id": "204905831031",
+    "name": "Ready_To_Eat_Cook"
+  },
+  {
+    "node_id": "204905816031",
+    "name": "Biscuits_Cookies"
+  },
+  {
+    "node_id": "204924546031",
+    "name": "Indian_Snacks"
+  },
+  {
+    "node_id": "204924552031",
+    "name": "Indian_Sweets"
+  },
+  {
+    "node_id": "204952381031",
+    "name": "Laundry_Dishcare"
+  },
+  {
+    "node_id": "204952388031",
+    "name": "Household_Cleaners"
+  },
+  {
+    "node_id": "214018739031",
+    "name": "Hardware_Electricals"
+  },
+  {
+    "node_id": "204924553031",
+    "name": "Home_Utilities"
+  },
+  {
+    "node_id": "204961618031",
+    "name": "Tissues_Napkins"
+  },
+  {
+    "node_id": "204961616031",
+    "name": "Vehicle_Accessories"
+  },
+  {
+    "node_id": "206264743031",
+    "name": "Kitchen_Utilities"
+  },
+  {
+    "node_id": "214982275031",
+    "name": "PC_Electronics"
+  },
+  {
+    "node_id": "204992653031",
+    "name": "Bath_Body"
+  },
+  {
+    "node_id": "204992645031",
+    "name": "Hair_Care"
+  },
+  {
+    "node_id": "205015906031",
+    "name": "Oral_Care"
+  },
+  {
+    "node_id": "204992619031",
+    "name": "Mens_Grooming"
+  },
+  {
+    "node_id": "204992654031",
+    "name": "Feminine_Hygiene"
+  },
+  {
+    "node_id": "204992649031",
+    "name": "Makeup_Beauty"
+  },
+  {
+    "node_id": "205015909031",
+    "name": "Sexual_Wellness"
+  },
+  {
+    "node_id": "205015896031",
+    "name": "Nutritional_Supplements"
+  }
+]

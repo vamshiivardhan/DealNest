@@ -1,0 +1,288 @@
+{
+  "live_search": [
+    {
+      "id": 2439,
+      "comparison_key": "10199",
+      "name": "Gold Drop Refined Sunflower Oil",
+      "canonical_name": "Gold Drop Sunflower Oil",
+      "brand": null,
+      "canonical_brand": "Gold Drop",
+      "quantity": "1 L",
+      "quantity_basis": "CANONICAL_UNVERIFIED",
+      "image_url": "https://cdn.dmart.in/images/products/NOV110001524xx13NOV25vvF1l_5_P.jpg",
+      "data_status": "LIVE",
+      "location": "Hyderabad (500006)",
+      "comparison_status": "INSUFFICIENT_VERIFIED_OFFERS",
+      "last_seen": "2026-12-01 09:01:55.481003",
+      "lowest_price": null,
+      "lowest_platform": null,
+      "offers": [
+        {
+          "listing_id": 10199,
+          "platform_uid": "7541257",
+          "platform_slug": "jiomart",
+          "platform_name": "JioMart",
+          "name": "Gold Drop Refined Sunflower Oil",
+          "brand": null,
+          "pack_size": null,
+          "canonical_pack_size": "1 L",
+          "current_price": 171.0,
+          "mrp": 230.0,
+          "discount_percent": 25.65,
+          "in_stock": true,
+          "delivery_charge": null,
+          "location": "Hyderabad (500006)",
+          "store_id": null,
+          "location_verified": false,
+          "url": "https://store1.jiomartjcp.com/product/gold-drop-refined-sunflower-oil-1-l-mffn9i-7541257",
+          "last_updated": "2026-12-01 09:01:55.481003",
+          "source_platform": "jiomart",
+          "source_type": "LIVE",
+          "data_status": "LIVE",
+          "declared_data_status": "LIVE",
+          "observed_at": "2026-12-01 09:01:55.481003",
+          "imported_at": "2026-12-01 09:11:07.102553",
+          "data_age_basis": "stored_observed_at",
+          "data_age_seconds": 5275,
+          "data_age": "1h ago",
+          "is_stale": false,
+          "match_status": "UNCERTAIN",
+          "comparison_eligible": false,
+          "integrity_issues": [
+            "missing_source_brand",
+            "missing_or_ambiguous_source_pack",
+            "unverified_location_or_store"
+          ],
+          "is_lowest": false,
+          "previous_price": null
+        }
+      ]
+    },
+    {
+      "id": 2439,
+      "comparison_key": "2469",
+      "name": "Gold Drop Sunflower Oil",
+      "canonical_name": "Gold Drop Sunflower Oil",
+      "brand": null,
+      "canonical_brand": "Gold Drop",
+      "quantity": "1 L",
+      "quantity_basis": "CANONICAL_UNVERIFIED",
+      "image_url": "https://cdn.dmart.in/images/products/NOV110001524xx13NOV25vvF1l_5_P.jpg",
+      "data_status": "LIVE",
+      "location": "Hyderabad (500006)",
+      "comparison_status": "INSUFFICIENT_VERIFIED_OFFERS",
+      "last_seen": "2026-12-01 08:47:44.987206",
+      "lowest_price": null,
+      "lowest_platform": null,
+      "offers": [
+        {
+          "listing_id": 2469,
+          "platform_uid": "689104",
+          "platform_slug": "dmart",
+          "platform_name": "DMart",
+          "name": "Gold Drop Sunflower Oil",
+          "brand": null,
+          "pack_size": null,
+          "canonical_pack_size": "1 L",
+          "current_price": 190.0,
+          "mrp": 231.0,
+          "discount_percent": 17.75,
+          "in_stock": false,
+          "delivery_charge": null,
+          "location": "Hyderabad (500006)",
+          "store_id": null,
+          "location_verified": false,
+          "url": "https://www.dmart.in/product/gold-drop-sunflower-oil-poil0gold27xx260320",
+          "last_updated": "2026-12-01 08:47:44.987206",
+          "source_platform": "dmart",
+          "source_type": "LIVE",
+          "data_status": "LIVE",
+          "declared_data_status": "LIVE",
+          "observed_at": "2026-12-01 08:47:44.987206",
+          "imported_at": "2026-12-01 08:47:44.987206",
+          "data_age_basis": "stored_observed_at",
+          "data_age_seconds": 6125,
+          "data_age": "1h ago",
+          "is_stale": false,
+          "match_status": "UNCERTAIN",
+          "comparison_eligible": false,
+          "integrity_issues": [
+            "missing_source_brand",
+            "missing_or_ambiguous_source_pack",
+            "unverified_location_or_store",
+            "fetch_time_not_separately_recorded"
+          ],
+          "is_lowest": false,
+          "previous_price": null
+        }
+      ]
+    }
+  ],
+  "historical_search": [
+    {
+      "id": 44863,
+      "comparison_key": "44161",
+      "name": "Tata Salt",
+      "canonical_name": "Tata Salt",
+      "brand": null,
+      "canonical_brand": null,
+      "quantity": null,
+      "quantity_basis": "CANONICAL_UNVERIFIED",
+      "image_url": "https://m.media-amazon.com/images/I/614mm2hYHyL._SL1000_.jpg",
+      "data_status": "HISTORICAL",
+      "location": "Hyderabad (500006)",
+      "comparison_status": "INSUFFICIENT_VERIFIED_OFFERS",
+      "last_seen": null,
+      "lowest_price": null,
+      "lowest_platform": null,
+      "offers": [
+        {
+          "listing_id": 44161,
+          "platform_uid": "B07575FPC3",
+          "platform_slug": "amazon-now",
+          "platform_name": "Amazon Now",
+          "name": "Tata Salt",
+          "brand": null,
+          "pack_size": null,
+          "canonical_pack_size": null,
+          "current_price": 27.0,
+          "mrp": 30.0,
+          "discount_percent": 10.0,
+          "in_stock": true,
+          "delivery_charge": null,
+          "location": "Hyderabad (500006)",
+          "store_id": null,
+          "location_verified": false,
+          "url": "https://www.amazon.in/dp/B07575FPC3",
+          "last_updated": "2026-12-01 05:44:50.564054",
+          "source_platform": "amazon-now",
+          "source_type": "UNKNOWN",
+          "data_status": "HISTORICAL",
+          "declared_data_status": "HISTORICAL",
+          "observed_at": null,
+          "imported_at": "2026-12-01 05:44:50.564054",
+          "data_age_basis": "stored_observed_at",
+          "data_age_seconds": null,
+          "data_age": null,
+          "is_stale": false,
+          "match_status": "UNCERTAIN",
+          "comparison_eligible": false,
+          "integrity_issues": [
+            "missing_source_brand",
+            "missing_or_ambiguous_source_pack",
+            "unverified_location_or_store"
+          ],
+          "is_lowest": false,
+          "previous_price": null
+        }
+      ]
+    }
+  ],
+  "history": {
+    "product_id": 2439,
+    "product_name": "Gold Drop Sunflower Oil",
+    "quantity": "1 L",
+    "platforms": [
+      {
+        "platform_slug": "blinkit",
+        "platform_name": "Blinkit",
+        "data_status": "HISTORICAL",
+        "location": null,
+        "store_id": null,
+        "listing_id": 36823,
+        "history": [
+          {
+            "price": 173.0,
+            "mrp": 231.0,
+            "in_stock": true,
+            "recorded_at": "2026-11-30 11:25:52.195884",
+            "source_platform": "blinkit",
+            "source_type": "UNKNOWN",
+            "data_status": "HISTORICAL",
+            "declared_data_status": "HISTORICAL",
+            "observed_at": null,
+            "imported_at": "2026-11-30 11:25:52.195884",
+            "data_age_seconds": null,
+            "is_synthetic": false,
+            "integrity_issues": []
+          }
+        ]
+      },
+      {
+        "platform_slug": "blinkit",
+        "platform_name": "Blinkit",
+        "data_status": "LIVE",
+        "location": null,
+        "store_id": null,
+        "listing_id": 36823,
+        "history": [
+          {
+            "price": 168.0,
+            "mrp": 197.0,
+            "in_stock": true,
+            "recorded_at": "2026-12-01 08:37:25.486948",
+            "source_platform": "blinkit",
+            "source_type": "LIVE",
+            "data_status": "LIVE",
+            "declared_data_status": "LIVE",
+            "observed_at": "2026-12-01 08:37:25.486948",
+            "imported_at": "2026-12-01 08:37:25.486948",
+            "data_age_seconds": 6745,
+            "is_synthetic": false,
+            "integrity_issues": []
+          }
+        ]
+      },
+      {
+        "platform_slug": "dmart",
+        "platform_name": "DMart",
+        "data_status": "HISTORICAL",
+        "location": null,
+        "store_id": null,
+        "listing_id": 2469,
+        "history": [
+          {
+            "price": 190.0,
+            "mrp": 231.0,
+            "in_stock": false,
+            "recorded_at": "2026-11-23 11:04:27.969521",
+            "source_platform": "dmart",
+            "source_type": "UNKNOWN",
+            "data_status": "HISTORICAL",
+            "declared_data_status": "HISTORICAL",
+            "observed_at": null,
+            "imported_at": "2026-11-23 11:04:27.969521",
+            "data_age_seconds": null,
+            "is_synthetic": false,
+            "integrity_issues": []
+          }
+        ]
+      },
+      {
+        "platform_slug": "jiomart",
+        "platform_name": "JioMart",
+        "data_status": "HISTORICAL",
+        "location": null,
+        "store_id": null,
+        "listing_id": 10199,
+        "history": [
+          {
+            "price": 171.0,
+            "mrp": 230.0,
+            "in_stock": true,
+            "recorded_at": "2026-11-30 11:11:34.096120",
+            "source_platform": "jiomart",
+            "source_type": "UNKNOWN",
+            "data_status": "HISTORICAL",
+            "declared_data_status": "HISTORICAL",
+            "observed_at": null,
+            "imported_at": "2026-11-30 11:11:34.096120",
+            "data_age_seconds": null,
+            "is_synthetic": false,
+            "integrity_issues": []
+          }
+        ]
+      }
+    ]
+  }
+}

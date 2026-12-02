@@ -1,0 +1,1667 @@
+[
+  {
+    "l0_cat": "14",
+    "l1_cat": "922",
+    "name": "milk"
+  },
+  {
+    "l0_cat": "16",
+    "l1_cat": "1165",
+    "name": "atta"
+  },
+  {
+    "l0_cat": "16",
+    "l1_cat": "1161",
+    "name": "rice"
+  },
+  {
+    "l0_cat": "1557",
+    "l1_cat": "917",
+    "name": "oil"
+  },
+  {
+    "l0_cat": "1557",
+    "l1_cat": "1158",
+    "name": "ghee_vanaspati"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "953",
+    "name": "bread_pav"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "952",
+    "name": "butter_more"
+  },
+  {
+    "l0_cat": "1557",
+    "l1_cat": "933",
+    "name": "salt_sugar_jaggery"
+  },
+  {
+    "l0_cat": "1557",
+    "l1_cat": "930",
+    "name": "whole_spices"
+  },
+  {
+    "l0_cat": "1557",
+    "l1_cat": "50",
+    "name": "powdered_spice"
+  },
+  {
+    "l0_cat": "888",
+    "l1_cat": "105",
+    "name": "cream_biscuits"
+  },
+  {
+    "l0_cat": "888",
+    "l1_cat": "28",
+    "name": "cookies"
+  },
+  {
+    "l0_cat": "16",
+    "l1_cat": "1328",
+    "name": "atta_rice_dal"
+  },
+  {
+    "l0_cat": "1487",
+    "l1_cat": "1489",
+    "name": "fresh_vegetables"
+  },
+  {
+    "l0_cat": "1487",
+    "l1_cat": "1503",
+    "name": "fresh_fruits"
+  },
+  {
+    "l0_cat": "1487",
+    "l1_cat": "1447",
+    "name": "mangoes_melons"
+  },
+  {
+    "l0_cat": "1487",
+    "l1_cat": "482",
+    "name": "seasonal"
+  },
+  {
+    "l0_cat": "1487",
+    "l1_cat": "278",
+    "name": "exotics"
+  },
+  {
+    "l0_cat": "1487",
+    "l1_cat": "395",
+    "name": "freshly_cut_sprouts"
+  },
+  {
+    "l0_cat": "1487",
+    "l1_cat": "157",
+    "name": "frozen_veg"
+  },
+  {
+    "l0_cat": "1487",
+    "l1_cat": "1871",
+    "name": "leafies_herbs"
+  },
+  {
+    "l0_cat": "1487",
+    "l1_cat": "742",
+    "name": "trusted_organic"
+  },
+  {
+    "l0_cat": "1487",
+    "l1_cat": "1452",
+    "name": "flowers_leaves"
+  },
+  {
+    "l0_cat": "1487",
+    "l1_cat": "928",
+    "name": "combo_recipes"
+  },
+  {
+    "l0_cat": "1487",
+    "l1_cat": "1941",
+    "name": "fresh_juice_dips"
+  },
+  {
+    "l0_cat": "1487",
+    "l1_cat": "3989",
+    "name": "all_fruits_vegetables"
+  },
+  {
+    "l0_cat": "1487",
+    "l1_cat": "4320",
+    "name": "apples_pears"
+  },
+  {
+    "l0_cat": "332",
+    "l1_cat": "1323",
+    "name": "beverages_gift_packs"
+  },
+  {
+    "l0_cat": "332",
+    "l1_cat": "1102",
+    "name": "soft_drinks"
+  },
+  {
+    "l0_cat": "332",
+    "l1_cat": "955",
+    "name": "fruit_juice"
+  },
+  {
+    "l0_cat": "332",
+    "l1_cat": "1108",
+    "name": "mango_drinks"
+  },
+  {
+    "l0_cat": "332",
+    "l1_cat": "1318",
+    "name": "pure_juices"
+  },
+  {
+    "l0_cat": "332",
+    "l1_cat": "109",
+    "name": "concentrates_syrups"
+  },
+  {
+    "l0_cat": "332",
+    "l1_cat": "1109",
+    "name": "herbal_drinks"
+  },
+  {
+    "l0_cat": "332",
+    "l1_cat": "91",
+    "name": "energy_drinks"
+  },
+  {
+    "l0_cat": "332",
+    "l1_cat": "1594",
+    "name": "coconut_water"
+  },
+  {
+    "l0_cat": "332",
+    "l1_cat": "1184",
+    "name": "lassi_shakes_more"
+  },
+  {
+    "l0_cat": "332",
+    "l1_cat": "270",
+    "name": "water_ice_cubes"
+  },
+  {
+    "l0_cat": "332",
+    "l1_cat": "1953",
+    "name": "cold_coffee_ice_tea"
+  },
+  {
+    "l0_cat": "332",
+    "l1_cat": "1599",
+    "name": "soda_mixers"
+  },
+  {
+    "l0_cat": "332",
+    "l1_cat": "2360",
+    "name": "imported_beverages"
+  },
+  {
+    "l0_cat": "888",
+    "l1_cat": "2380",
+    "name": "biscuit_gift_pack"
+  },
+  {
+    "l0_cat": "888",
+    "l1_cat": "953",
+    "name": "bread_pav"
+  },
+  {
+    "l0_cat": "888",
+    "l1_cat": "209",
+    "name": "glucose_marie"
+  },
+  {
+    "l0_cat": "888",
+    "l1_cat": "938",
+    "name": "healthy_digestive"
+  },
+  {
+    "l0_cat": "888",
+    "l1_cat": "107",
+    "name": "rusks_wafers"
+  },
+  {
+    "l0_cat": "888",
+    "l1_cat": "108",
+    "name": "cakes_rolls"
+  },
+  {
+    "l0_cat": "888",
+    "l1_cat": "971",
+    "name": "baking_ingredients"
+  },
+  {
+    "l0_cat": "888",
+    "l1_cat": "144",
+    "name": "sweet_salty"
+  },
+  {
+    "l0_cat": "888",
+    "l1_cat": "1959",
+    "name": "gourmet_bakery"
+  },
+  {
+    "l0_cat": "1557",
+    "l1_cat": "1160",
+    "name": "dry_fruits"
+  },
+  {
+    "l0_cat": "1557",
+    "l1_cat": "815",
+    "name": "dates_seeds"
+  },
+  {
+    "l0_cat": "1557",
+    "l1_cat": "80",
+    "name": "papad_fryums"
+  },
+  {
+    "l0_cat": "1557",
+    "l1_cat": "1602",
+    "name": "dry_fruit_gift_packs"
+  },
+  {
+    "l0_cat": "287",
+    "l1_cat": "741",
+    "name": "sexual_wellness"
+  },
+  {
+    "l0_cat": "287",
+    "l1_cat": "629",
+    "name": "adult_diapers"
+  },
+  {
+    "l0_cat": "287",
+    "l1_cat": "293",
+    "name": "health_wellness_supplements"
+  },
+  {
+    "l0_cat": "287",
+    "l1_cat": "308",
+    "name": "protein_and_workout_supplements"
+  },
+  {
+    "l0_cat": "287",
+    "l1_cat": "1121",
+    "name": "antiseptic_liquid"
+  },
+  {
+    "l0_cat": "287",
+    "l1_cat": "1826",
+    "name": "masks_sanitizers"
+  },
+  {
+    "l0_cat": "287",
+    "l1_cat": "960",
+    "name": "milk_drinks"
+  },
+  {
+    "l0_cat": "287",
+    "l1_cat": "290",
+    "name": "smoking_cessation"
+  },
+  {
+    "l0_cat": "287",
+    "l1_cat": "1109",
+    "name": "herbal_drinks"
+  },
+  {
+    "l0_cat": "287",
+    "l1_cat": "1135",
+    "name": "chyawanprash"
+  },
+  {
+    "l0_cat": "287",
+    "l1_cat": "189",
+    "name": "hangover_cure"
+  },
+  {
+    "l0_cat": "287",
+    "l1_cat": "7275",
+    "name": "pharma_wellness"
+  },
+  {
+    "l0_cat": "287",
+    "l1_cat": "7342",
+    "name": "pharma_wellness"
+  },
+  {
+    "l0_cat": "287",
+    "l1_cat": "8713",
+    "name": "pure_otc"
+  },
+  {
+    "l0_cat": "287",
+    "l1_cat": "8746",
+    "name": "health_ortho_supports"
+  },
+  {
+    "l0_cat": "163",
+    "l1_cat": "690",
+    "name": "face_body_moisturizers"
+  },
+  {
+    "l0_cat": "163",
+    "l1_cat": "710",
+    "name": "bath_beauty_gifts"
+  },
+  {
+    "l0_cat": "163",
+    "l1_cat": "723",
+    "name": "feminine_care"
+  },
+  {
+    "l0_cat": "163",
+    "l1_cat": "722",
+    "name": "oral_care"
+  },
+  {
+    "l0_cat": "163",
+    "l1_cat": "699",
+    "name": "handwash"
+  },
+  {
+    "l0_cat": "163",
+    "l1_cat": "1117",
+    "name": "face_cleaning"
+  },
+  {
+    "l0_cat": "163",
+    "l1_cat": "692",
+    "name": "mens_grooming"
+  },
+  {
+    "l0_cat": "163",
+    "l1_cat": "752",
+    "name": "sunscreen"
+  },
+  {
+    "l0_cat": "163",
+    "l1_cat": "691",
+    "name": "hair_care"
+  },
+  {
+    "l0_cat": "163",
+    "l1_cat": "1115",
+    "name": "deodorant_talc"
+  },
+  {
+    "l0_cat": "163",
+    "l1_cat": "1893",
+    "name": "womens_grooming"
+  },
+  {
+    "l0_cat": "163",
+    "l1_cat": "1002",
+    "name": "skin_hair_care"
+  },
+  {
+    "l0_cat": "163",
+    "l1_cat": "697",
+    "name": "face_wash"
+  },
+  {
+    "l0_cat": "163",
+    "l1_cat": "696",
+    "name": "bathing_soaps"
+  },
+  {
+    "l0_cat": "163",
+    "l1_cat": "164",
+    "name": "face_moisturisers"
+  },
+  {
+    "l0_cat": "163",
+    "l1_cat": "981",
+    "name": "shower_gels_body_wash"
+  },
+  {
+    "l0_cat": "163",
+    "l1_cat": "5841",
+    "name": "bathing"
+  },
+  {
+    "l0_cat": "851",
+    "l1_cat": "10155",
+    "name": "magazines"
+  },
+  {
+    "l0_cat": "851",
+    "l1_cat": "10157",
+    "name": "magazines"
+  },
+  {
+    "l0_cat": "851",
+    "l1_cat": "10110",
+    "name": "business_finance_magazines"
+  },
+  {
+    "l0_cat": "851",
+    "l1_cat": "649",
+    "name": "children_magazines"
+  },
+  {
+    "l0_cat": "851",
+    "l1_cat": "10151",
+    "name": "magazines"
+  },
+  {
+    "l0_cat": "851",
+    "l1_cat": "10146",
+    "name": "health_lifestyle_magazines"
+  },
+  {
+    "l0_cat": "851",
+    "l1_cat": "10105",
+    "name": "news_current_affairs"
+  },
+  {
+    "l0_cat": "851",
+    "l1_cat": "10149",
+    "name": "magazines"
+  },
+  {
+    "l0_cat": "851",
+    "l1_cat": "10154",
+    "name": "magazines"
+  },
+  {
+    "l0_cat": "5159",
+    "l1_cat": "1886",
+    "name": "appliances"
+  },
+  {
+    "l0_cat": "5159",
+    "l1_cat": "1840",
+    "name": "audio_accessories"
+  },
+  {
+    "l0_cat": "5159",
+    "l1_cat": "1445",
+    "name": "decorative_lights_lamps"
+  },
+  {
+    "l0_cat": "5159",
+    "l1_cat": "1387",
+    "name": "electronic_accessories"
+  },
+  {
+    "l0_cat": "5159",
+    "l1_cat": "2513",
+    "name": "electronic_gifting"
+  },
+  {
+    "l0_cat": "5159",
+    "l1_cat": "1187",
+    "name": "hardware_electricals"
+  },
+  {
+    "l0_cat": "5159",
+    "l1_cat": "4693",
+    "name": "music_instruments_accessories"
+  },
+  {
+    "l0_cat": "675",
+    "l1_cat": "397",
+    "name": "action_figures"
+  },
+  {
+    "l0_cat": "675",
+    "l1_cat": "231",
+    "name": "art_craft"
+  },
+  {
+    "l0_cat": "675",
+    "l1_cat": "683",
+    "name": "baby_toddler"
+  },
+  {
+    "l0_cat": "675",
+    "l1_cat": "678",
+    "name": "building_blocks_sets"
+  },
+  {
+    "l0_cat": "675",
+    "l1_cat": "258",
+    "name": "card_board_tabletop_games"
+  },
+  {
+    "l0_cat": "675",
+    "l1_cat": "5192",
+    "name": "cars_vehicles"
+  },
+  {
+    "l0_cat": "675",
+    "l1_cat": "242",
+    "name": "dolls_accessories"
+  },
+  {
+    "l0_cat": "675",
+    "l1_cat": "5215",
+    "name": "guns_blasters"
+  },
+  {
+    "l0_cat": "675",
+    "l1_cat": "2699",
+    "name": "indoor_outdoor_play"
+  },
+  {
+    "l0_cat": "675",
+    "l1_cat": "409",
+    "name": "novelty_toys"
+  },
+  {
+    "l0_cat": "675",
+    "l1_cat": "5219",
+    "name": "poker_party_games"
+  },
+  {
+    "l0_cat": "675",
+    "l1_cat": "408",
+    "name": "pretend_playsets"
+  },
+  {
+    "l0_cat": "675",
+    "l1_cat": "5214",
+    "name": "puzzles_cubes"
+  },
+  {
+    "l0_cat": "675",
+    "l1_cat": "256",
+    "name": "science_learning"
+  },
+  {
+    "l0_cat": "675",
+    "l1_cat": "257",
+    "name": "soft_toys"
+  },
+  {
+    "l0_cat": "675",
+    "l1_cat": "2514",
+    "name": "toys_gifting"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "1200",
+    "name": "eggs"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "614",
+    "name": "muesli_granola"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "954",
+    "name": "flakes_kids_cereals"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "584",
+    "name": "oats"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "923",
+    "name": "paneer_tofu"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "123",
+    "name": "curd_yogurt"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "2253",
+    "name": "cheese"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "1092",
+    "name": "cream_whitener"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "130",
+    "name": "condensed_milk"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "1140",
+    "name": "vermicelli"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "644",
+    "name": "peanut_butter"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "1295",
+    "name": "poha_daliya_other_grains"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "2557",
+    "name": "energy_bars"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "1184",
+    "name": "lassi_shakes_more"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "1612",
+    "name": "breakfast_mixes"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "609",
+    "name": "honey_chyawanprash"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "1388",
+    "name": "sausage_salami_ham"
+  },
+  {
+    "l0_cat": "14",
+    "l1_cat": "1425",
+    "name": "batter"
+  },
+  {
+    "l0_cat": "15",
+    "l1_cat": "962",
+    "name": "noodles"
+  },
+  {
+    "l0_cat": "15",
+    "l1_cat": "1413",
+    "name": "frozen_veg_snacks"
+  },
+  {
+    "l0_cat": "15",
+    "l1_cat": "1412",
+    "name": "frozen_non_veg_snacks"
+  },
+  {
+    "l0_cat": "15",
+    "l1_cat": "968",
+    "name": "pasta_more"
+  },
+  {
+    "l0_cat": "15",
+    "l1_cat": "965",
+    "name": "instant_mixes"
+  },
+  {
+    "l0_cat": "15",
+    "l1_cat": "2557",
+    "name": "energy_bars"
+  },
+  {
+    "l0_cat": "15",
+    "l1_cat": "964",
+    "name": "soup"
+  },
+  {
+    "l0_cat": "15",
+    "l1_cat": "157",
+    "name": "frozen_veg"
+  },
+  {
+    "l0_cat": "15",
+    "l1_cat": "1294",
+    "name": "ready_to_cook_eat"
+  },
+  {
+    "l0_cat": "15",
+    "l1_cat": "970",
+    "name": "dessert_cake_mixes"
+  },
+  {
+    "l0_cat": "15",
+    "l1_cat": "1968",
+    "name": "herbs_seasoning"
+  },
+  {
+    "l0_cat": "15",
+    "l1_cat": "1425",
+    "name": "batter"
+  },
+  {
+    "l0_cat": "15",
+    "l1_cat": "2361",
+    "name": "imported_noodles_pasta"
+  },
+  {
+    "l0_cat": "9",
+    "l1_cat": "943",
+    "name": "indian_sweets"
+  },
+  {
+    "l0_cat": "9",
+    "l1_cat": "2379",
+    "name": "chocolate_gift_pack"
+  },
+  {
+    "l0_cat": "9",
+    "l1_cat": "1173",
+    "name": "chocolate_packs"
+  },
+  {
+    "l0_cat": "9",
+    "l1_cat": "183",
+    "name": "ice_cream_frozen_dessert"
+  },
+  {
+    "l0_cat": "9",
+    "l1_cat": "944",
+    "name": "chocolates"
+  },
+  {
+    "l0_cat": "9",
+    "l1_cat": "2557",
+    "name": "energy_bars"
+  },
+  {
+    "l0_cat": "9",
+    "l1_cat": "1930",
+    "name": "candies_gum"
+  },
+  {
+    "l0_cat": "9",
+    "l1_cat": "1289",
+    "name": "syrups"
+  },
+  {
+    "l0_cat": "9",
+    "l1_cat": "108",
+    "name": "cakes_rolls"
+  },
+  {
+    "l0_cat": "9",
+    "l1_cat": "106",
+    "name": "flavoured_yogurts"
+  },
+  {
+    "l0_cat": "9",
+    "l1_cat": "1933",
+    "name": "mouth_fresheners"
+  },
+  {
+    "l0_cat": "972",
+    "l1_cat": "277",
+    "name": "tomato_chilli_ketchup"
+  },
+  {
+    "l0_cat": "972",
+    "l1_cat": "1045",
+    "name": "asian_sauces"
+  },
+  {
+    "l0_cat": "972",
+    "l1_cat": "644",
+    "name": "peanut_butter"
+  },
+  {
+    "l0_cat": "972",
+    "l1_cat": "625",
+    "name": "mayonnaise"
+  },
+  {
+    "l0_cat": "972",
+    "l1_cat": "974",
+    "name": "jam_spreads"
+  },
+  {
+    "l0_cat": "972",
+    "l1_cat": "609",
+    "name": "honey_chyawanprash"
+  },
+  {
+    "l0_cat": "972",
+    "l1_cat": "1289",
+    "name": "syrups"
+  },
+  {
+    "l0_cat": "972",
+    "l1_cat": "1126",
+    "name": "indian_chutney_pickle"
+  },
+  {
+    "l0_cat": "972",
+    "l1_cat": "89",
+    "name": "dips_salad_dressings"
+  },
+  {
+    "l0_cat": "972",
+    "l1_cat": "1132",
+    "name": "table_sauces"
+  },
+  {
+    "l0_cat": "972",
+    "l1_cat": "929",
+    "name": "cooking_sauces_vinegar"
+  },
+  {
+    "l0_cat": "972",
+    "l1_cat": "2365",
+    "name": "imported_spreads"
+  },
+  {
+    "l0_cat": "175",
+    "l1_cat": "799",
+    "name": "oil_ghee"
+  },
+  {
+    "l0_cat": "175",
+    "l1_cat": "801",
+    "name": "flour"
+  },
+  {
+    "l0_cat": "175",
+    "l1_cat": "1937",
+    "name": "dry_fruits_nuts_seeds"
+  },
+  {
+    "l0_cat": "175",
+    "l1_cat": "800",
+    "name": "pulses_millets"
+  },
+  {
+    "l0_cat": "175",
+    "l1_cat": "1128",
+    "name": "premium_sauces_spreads"
+  },
+  {
+    "l0_cat": "175",
+    "l1_cat": "803",
+    "name": "spices_vinegar"
+  },
+  {
+    "l0_cat": "175",
+    "l1_cat": "1936",
+    "name": "organic_salt_sugar_honey"
+  },
+  {
+    "l0_cat": "175",
+    "l1_cat": "1044",
+    "name": "chocolates_candies"
+  },
+  {
+    "l0_cat": "175",
+    "l1_cat": "1935",
+    "name": "rice_rice_products"
+  },
+  {
+    "l0_cat": "175",
+    "l1_cat": "939",
+    "name": "cookies_wafers"
+  },
+  {
+    "l0_cat": "175",
+    "l1_cat": "1563",
+    "name": "tea_coffee"
+  },
+  {
+    "l0_cat": "175",
+    "l1_cat": "96",
+    "name": "breakfast_essentials"
+  },
+  {
+    "l0_cat": "175",
+    "l1_cat": "655",
+    "name": "beverages"
+  },
+  {
+    "l0_cat": "175",
+    "l1_cat": "946",
+    "name": "baking_essentials"
+  },
+  {
+    "l0_cat": "175",
+    "l1_cat": "82",
+    "name": "snacks_munchies"
+  },
+  {
+    "l0_cat": "175",
+    "l1_cat": "6299",
+    "name": "instant_foods"
+  },
+  {
+    "l0_cat": "18",
+    "l1_cat": "985",
+    "name": "fabric_conditioner_additives"
+  },
+  {
+    "l0_cat": "18",
+    "l1_cat": "51",
+    "name": "floor_surface_cleaners"
+  },
+  {
+    "l0_cat": "18",
+    "l1_cat": "987",
+    "name": "toilet_bathroom_cleaners"
+  },
+  {
+    "l0_cat": "18",
+    "l1_cat": "983",
+    "name": "detergent_powder_bars"
+  },
+  {
+    "l0_cat": "18",
+    "l1_cat": "1085",
+    "name": "fresheners"
+  },
+  {
+    "l0_cat": "18",
+    "l1_cat": "1078",
+    "name": "dishwashing_gels_tablets"
+  },
+  {
+    "l0_cat": "18",
+    "l1_cat": "1082",
+    "name": "cleaning_tools"
+  },
+  {
+    "l0_cat": "18",
+    "l1_cat": "988",
+    "name": "dishwashing_bars_tubs"
+  },
+  {
+    "l0_cat": "18",
+    "l1_cat": "1784",
+    "name": "disinfectants"
+  },
+  {
+    "l0_cat": "18",
+    "l1_cat": "986",
+    "name": "dishwashing_accessories"
+  },
+  {
+    "l0_cat": "18",
+    "l1_cat": "57",
+    "name": "shoe_care"
+  },
+  {
+    "l0_cat": "18",
+    "l1_cat": "1833",
+    "name": "garbage_bags"
+  },
+  {
+    "l0_cat": "18",
+    "l1_cat": "4635",
+    "name": "household_appliance_cleaners"
+  },
+  {
+    "l0_cat": "18",
+    "l1_cat": "3882",
+    "name": "liquid_detergents"
+  },
+  {
+    "l0_cat": "18",
+    "l1_cat": "926",
+    "name": "repellents"
+  },
+  {
+    "l0_cat": "5",
+    "l1_cat": "3609",
+    "name": "accessories_other_supplies"
+  },
+  {
+    "l0_cat": "5",
+    "l1_cat": "3715",
+    "name": "cat_needs"
+  },
+  {
+    "l0_cat": "5",
+    "l1_cat": "3721",
+    "name": "diverse_pet_food"
+  },
+  {
+    "l0_cat": "5",
+    "l1_cat": "3726",
+    "name": "dog_needs"
+  },
+  {
+    "l0_cat": "5",
+    "l1_cat": "3731",
+    "name": "pet_grooming"
+  },
+  {
+    "l0_cat": "8058",
+    "l1_cat": "1882",
+    "name": "juicers_mixers_grinders"
+  },
+  {
+    "l0_cat": "8058",
+    "l1_cat": "729",
+    "name": "electric_cookware"
+  },
+  {
+    "l0_cat": "8058",
+    "l1_cat": "1883",
+    "name": "toasters_sandwich_makers"
+  },
+  {
+    "l0_cat": "8058",
+    "l1_cat": "8060",
+    "name": "barware"
+  },
+  {
+    "l0_cat": "8058",
+    "l1_cat": "8100",
+    "name": "bottles_flasks"
+  },
+  {
+    "l0_cat": "8058",
+    "l1_cat": "8062",
+    "name": "cookware_sets"
+  },
+  {
+    "l0_cat": "8058",
+    "l1_cat": "8059",
+    "name": "cutting_chopping"
+  },
+  {
+    "l0_cat": "8058",
+    "l1_cat": "8061",
+    "name": "dining_and_serveware"
+  },
+  {
+    "l0_cat": "8058",
+    "l1_cat": "2111",
+    "name": "kettles_egg_boilers"
+  },
+  {
+    "l0_cat": "8058",
+    "l1_cat": "1264",
+    "name": "kitchen_appliances"
+  },
+  {
+    "l0_cat": "8058",
+    "l1_cat": "8101",
+    "name": "kitchen_accessories"
+  },
+  {
+    "l0_cat": "8058",
+    "l1_cat": "1462",
+    "name": "kitchen_towels_napkins"
+  },
+  {
+    "l0_cat": "8058",
+    "l1_cat": "8098",
+    "name": "lunch_boxes"
+  },
+  {
+    "l0_cat": "8058",
+    "l1_cat": "8099",
+    "name": "mugs_glasses"
+  },
+  {
+    "l0_cat": "8058",
+    "l1_cat": "8063",
+    "name": "storage_containers"
+  },
+  {
+    "l0_cat": "5515",
+    "l1_cat": "5516",
+    "name": "arts_crafts"
+  },
+  {
+    "l0_cat": "5515",
+    "l1_cat": "88",
+    "name": "gifting_needs"
+  },
+  {
+    "l0_cat": "5515",
+    "l1_cat": "5517",
+    "name": "glue_tapes"
+  },
+  {
+    "l0_cat": "5515",
+    "l1_cat": "5519",
+    "name": "office_supplies"
+  },
+  {
+    "l0_cat": "5515",
+    "l1_cat": "5518",
+    "name": "notebooks_diaries"
+  },
+  {
+    "l0_cat": "5515",
+    "l1_cat": "5520",
+    "name": "pens_pencils"
+  },
+  {
+    "l0_cat": "5515",
+    "l1_cat": "5521",
+    "name": "school_essentials"
+  },
+  {
+    "l0_cat": "1237",
+    "l1_cat": "940",
+    "name": "chips_crisps"
+  },
+  {
+    "l0_cat": "1237",
+    "l1_cat": "107",
+    "name": "rusks_wafers"
+  },
+  {
+    "l0_cat": "1237",
+    "l1_cat": "2557",
+    "name": "energy_bars"
+  },
+  {
+    "l0_cat": "1237",
+    "l1_cat": "316",
+    "name": "nachos"
+  },
+  {
+    "l0_cat": "1237",
+    "l1_cat": "1178",
+    "name": "bhujia_mixtures"
+  },
+  {
+    "l0_cat": "1237",
+    "l1_cat": "156",
+    "name": "popcorn"
+  },
+  {
+    "l0_cat": "1237",
+    "l1_cat": "29",
+    "name": "namkeen_snacks"
+  },
+  {
+    "l0_cat": "1237",
+    "l1_cat": "816",
+    "name": "makhana_more"
+  },
+  {
+    "l0_cat": "1237",
+    "l1_cat": "80",
+    "name": "papad_fryums"
+  },
+  {
+    "l0_cat": "1237",
+    "l1_cat": "2362",
+    "name": "imported_snacks"
+  },
+  {
+    "l0_cat": "1237",
+    "l1_cat": "613",
+    "name": "granola"
+  },
+  {
+    "l0_cat": "1237",
+    "l1_cat": "1694",
+    "name": "munchies_gift_packs"
+  },
+  {
+    "l0_cat": "12",
+    "l1_cat": "957",
+    "name": "tea"
+  },
+  {
+    "l0_cat": "12",
+    "l1_cat": "1322",
+    "name": "coffee"
+  },
+  {
+    "l0_cat": "12",
+    "l1_cat": "960",
+    "name": "milk_drinks"
+  },
+  {
+    "l0_cat": "12",
+    "l1_cat": "1605",
+    "name": "green_flavoured_tea"
+  },
+  {
+    "l0_cat": "12",
+    "l1_cat": "1109",
+    "name": "herbal_drinks"
+  },
+  {
+    "l0_cat": "12",
+    "l1_cat": "90",
+    "name": "hot_chocolate"
+  },
+  {
+    "l0_cat": "12",
+    "l1_cat": "91",
+    "name": "energy_drinks"
+  },
+  {
+    "l0_cat": "12",
+    "l1_cat": "1184",
+    "name": "lassi_shakes_more"
+  },
+  {
+    "l0_cat": "12",
+    "l1_cat": "1953",
+    "name": "cold_coffee_ice_tea"
+  },
+  {
+    "l0_cat": "12",
+    "l1_cat": "1495",
+    "name": "tea_coffee_add_ons"
+  },
+  {
+    "l0_cat": "12",
+    "l1_cat": "2463",
+    "name": "lactose_free_drink"
+  },
+  {
+    "l0_cat": "12",
+    "l1_cat": "9352",
+    "name": "herbal_infusion"
+  },
+  {
+    "l0_cat": "12",
+    "l1_cat": "2363",
+    "name": "imported_tea_coffee"
+  },
+  {
+    "l0_cat": "16",
+    "l1_cat": "1010",
+    "name": "toor_urad_chana"
+  },
+  {
+    "l0_cat": "16",
+    "l1_cat": "1166",
+    "name": "besan_sooji_maida"
+  },
+  {
+    "l0_cat": "16",
+    "l1_cat": "1295",
+    "name": "poha_daliya_other_grains"
+  },
+  {
+    "l0_cat": "16",
+    "l1_cat": "1573",
+    "name": "rajma_chhole_others"
+  },
+  {
+    "l0_cat": "16",
+    "l1_cat": "505",
+    "name": "moong_masoor"
+  },
+  {
+    "l0_cat": "16",
+    "l1_cat": "10292",
+    "name": "millet_other_flours"
+  },
+  {
+    "l0_cat": "4",
+    "l1_cat": "1201",
+    "name": "fresh_meat"
+  },
+  {
+    "l0_cat": "4",
+    "l1_cat": "1200",
+    "name": "eggs"
+  },
+  {
+    "l0_cat": "4",
+    "l1_cat": "1362",
+    "name": "chicken"
+  },
+  {
+    "l0_cat": "4",
+    "l1_cat": "1412",
+    "name": "frozen_non_veg_snacks"
+  },
+  {
+    "l0_cat": "4",
+    "l1_cat": "1363",
+    "name": "mutton"
+  },
+  {
+    "l0_cat": "4",
+    "l1_cat": "1361",
+    "name": "fish_seafood"
+  },
+  {
+    "l0_cat": "4",
+    "l1_cat": "1388",
+    "name": "sausage_salami_ham"
+  },
+  {
+    "l0_cat": "4",
+    "l1_cat": "67",
+    "name": "exotic_meat"
+  },
+  {
+    "l0_cat": "7",
+    "l1_cat": "1000",
+    "name": "diapers_more"
+  },
+  {
+    "l0_cat": "7",
+    "l1_cat": "1001",
+    "name": "bathing_needs"
+  },
+  {
+    "l0_cat": "7",
+    "l1_cat": "996",
+    "name": "baby_wipes"
+  },
+  {
+    "l0_cat": "7",
+    "l1_cat": "1590",
+    "name": "baby_food"
+  },
+  {
+    "l0_cat": "7",
+    "l1_cat": "1002",
+    "name": "skin_hair_care"
+  },
+  {
+    "l0_cat": "7",
+    "l1_cat": "169",
+    "name": "feeding_essentials"
+  },
+  {
+    "l0_cat": "7",
+    "l1_cat": "597",
+    "name": "nursing"
+  },
+  {
+    "l0_cat": "7",
+    "l1_cat": "999",
+    "name": "baby_gifting_toys"
+  },
+  {
+    "l0_cat": "7",
+    "l1_cat": "85",
+    "name": "hygiene"
+  },
+  {
+    "l0_cat": "7",
+    "l1_cat": "1967",
+    "name": "mom_care_needs"
+  },
+  {
+    "l0_cat": "7",
+    "l1_cat": "997",
+    "name": "health_safety"
+  },
+  {
+    "l0_cat": "7",
+    "l1_cat": "2933",
+    "name": "baby_accessories_apparel"
+  },
+  {
+    "l0_cat": "7",
+    "l1_cat": "6706",
+    "name": "baby_care"
+  },
+  {
+    "l0_cat": "1379",
+    "l1_cat": "1048",
+    "name": "spiritual_religious_needs"
+  },
+  {
+    "l0_cat": "1379",
+    "l1_cat": "126",
+    "name": "party_essentials"
+  },
+  {
+    "l0_cat": "1379",
+    "l1_cat": "1433",
+    "name": "home_decor"
+  },
+  {
+    "l0_cat": "1379",
+    "l1_cat": "1674",
+    "name": "festive_occasion_needs"
+  },
+  {
+    "l0_cat": "1379",
+    "l1_cat": "1075",
+    "name": "tissues_disposables"
+  },
+  {
+    "l0_cat": "1379",
+    "l1_cat": "1014",
+    "name": "bathroom_essentials"
+  },
+  {
+    "l0_cat": "1379",
+    "l1_cat": "1992",
+    "name": "sports_fitness"
+  },
+  {
+    "l0_cat": "1379",
+    "l1_cat": "1415",
+    "name": "car_bike_care"
+  },
+  {
+    "l0_cat": "1379",
+    "l1_cat": "1025",
+    "name": "home_improvement"
+  },
+  {
+    "l0_cat": "1379",
+    "l1_cat": "6366",
+    "name": "flowers_plants_gardening"
+  },
+  {
+    "l0_cat": "1379",
+    "l1_cat": "2522",
+    "name": "home_furnishing"
+  },
+  {
+    "l0_cat": "1379",
+    "l1_cat": "8887",
+    "name": "travel_cards"
+  },
+  {
+    "l0_cat": "13",
+    "l1_cat": "206",
+    "name": "body_skin_care"
+  },
+  {
+    "l0_cat": "13",
+    "l1_cat": "38",
+    "name": "face_care"
+  },
+  {
+    "l0_cat": "13",
+    "l1_cat": "187",
+    "name": "eye_makeup"
+  },
+  {
+    "l0_cat": "13",
+    "l1_cat": "98",
+    "name": "face_cosmetics"
+  },
+  {
+    "l0_cat": "13",
+    "l1_cat": "204",
+    "name": "fragrance"
+  },
+  {
+    "l0_cat": "13",
+    "l1_cat": "77",
+    "name": "hair_styling_treatment"
+  },
+  {
+    "l0_cat": "13",
+    "l1_cat": "205",
+    "name": "gift_kits"
+  },
+  {
+    "l0_cat": "13",
+    "l1_cat": "30",
+    "name": "lip_eye_care"
+  },
+  {
+    "l0_cat": "13",
+    "l1_cat": "196",
+    "name": "lip_cosmetics"
+  },
+  {
+    "l0_cat": "13",
+    "l1_cat": "202",
+    "name": "nail_cosmetics"
+  },
+  {
+    "l0_cat": "13",
+    "l1_cat": "203",
+    "name": "tools_accessories"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "5210",
+    "name": "fashion_accesssories"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "5693",
+    "name": "jewellery"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "5650",
+    "name": "fashion_accessories"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "5209",
+    "name": "fashion_accessories"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "5654",
+    "name": "kids_innerwear_loungewear"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "5653",
+    "name": "kids_sportwear"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "10460",
+    "name": "luggage_travel_bags"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "4475",
+    "name": "fashion_accessories"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "5200",
+    "name": "mens_ethnic_wear"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "5207",
+    "name": "mens_footwear"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "5202",
+    "name": "mens_innerwear_loungewear"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "5201",
+    "name": "mens_sports_wear"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "5199",
+    "name": "mens_westernwear"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "4196",
+    "name": "watches"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "5204",
+    "name": "womens_ethnic_wear"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "10461",
+    "name": "womens_handbags"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "5208",
+    "name": "womens_footwear"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "5206",
+    "name": "womens_innerwear_loungewear"
+  },
+  {
+    "l0_cat": "5305",
+    "l1_cat": "5203",
+    "name": "womens_western_wear"
+  },
+  {
+    "l0_cat": "1559",
+    "l1_cat": "2324",
+    "name": "academic_books"
+  },
+  {
+    "l0_cat": "1559",
+    "l1_cat": "516",
+    "name": "activity_books_for_adults"
+  },
+  {
+    "l0_cat": "1559",
+    "l1_cat": "273",
+    "name": "childrens_books"
+  },
+  {
+    "l0_cat": "1559",
+    "l1_cat": "8816",
+    "name": "baby_toddler_books"
+  },
+  {
+    "l0_cat": "1559",
+    "l1_cat": "7643",
+    "name": "comics_mangas"
+  },
+  {
+    "l0_cat": "1559",
+    "l1_cat": "274",
+    "name": "fiction_books"
+  },
+  {
+    "l0_cat": "1559",
+    "l1_cat": "275",
+    "name": "non_fiction_books"
+  },
+  {
+    "l0_cat": "1559",
+    "l1_cat": "563",
+    "name": "poetry_books"
+  },
+  {
+    "l0_cat": "416",
+    "l1_cat": "4301",
+    "name": ""
+  }
+]

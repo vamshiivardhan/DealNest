@@ -1,0 +1,75 @@
+{
+  "default_live_offers": 10356,
+  "live_by_retailer": {
+    "blinkit": 4148,
+    "dmart": 1702,
+    "jiomart": 4506
+  },
+  "comparison_eligible": 0,
+  "integrity_issues": {
+    "missing_source_brand": 10356,
+    "missing_or_ambiguous_source_pack": 10356,
+    "unverified_location_or_store": 10356,
+    "rotating_location_pool_not_preserved": 4148,
+    "fetch_time_not_separately_recorded": 5850
+  },
+  "historical_offers_all_locations": 36529,
+  "historical_by_retailer": {
+    "bigbasket": 18276,
+    "blinkit": 11777,
+    "amazon-now": 5382,
+    "dmart": 1002,
+    "jiomart": 92
+  },
+  "exact_multi_retailer_results": 0,
+  "unlinked_listings": [
+    {
+      "internal_code": "amazon-now",
+      "count": 557
+    },
+    {
+      "internal_code": "bigbasket",
+      "count": 279
+    },
+    {
+      "internal_code": "blinkit",
+      "count": 421
+    },
+    {
+      "internal_code": "dmart",
+      "count": 19
+    },
+    {
+      "internal_code": "jiomart",
+      "count": 4
+    }
+  ],
+  "live_price_quality": [
+    {
+      "internal_code": "jiomart",
+      "invalid_selling": 0,
+      "missing_or_invalid_mrp": 0,
+      "mrp_below_price": 0,
+      "unknown_stock": 0,
+      "observation_equals_import": 0
+    },
+    {
+      "internal_code": "blinkit",
+      "invalid_selling": 0,
+      "missing_or_invalid_mrp": 0,
+      "mrp_below_price": 0,
+      "unknown_stock": 0,
+      "observation_equals_import": 4148
+    },
+    {
+      "internal_code": "dmart",
+      "invalid_selling": 0,
+      "missing_or_invalid_mrp": 0,
+      "mrp_below_price": 0,
+      "unknown_stock": 0,
+      "observation_equals_import": 1702
+    }
+  ],
+  "history_link_mismatches": 3225,
+  "listing_provenance_counts_and_timestamp_ranges_unchanged": true
+}
