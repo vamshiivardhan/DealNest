@@ -1,6 +1,6 @@
 import { formatPrice } from "./priceIntegrity.js";
 
-export const API = "http://127.0.0.1:8000/api/v1";
+export const API = import.meta.env?.VITE_API_BASE || "http://127.0.0.1:8000/api/v1";
 export const DEFAULT_LOCATION = "Hyderabad (500006)";
 export const STORES = [
   { slug: "bigbasket", name: "BigBasket", mark: "bb" },
