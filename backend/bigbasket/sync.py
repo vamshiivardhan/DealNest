@@ -1,5 +1,6 @@
 """Concurrent BigBasket Matrix API scraper and DealNest database sync."""
 
+import os
 import argparse
 import csv
 import json
@@ -62,7 +63,7 @@ CATEGORIES = list(CORE_CATEGORIES)
 MAX_WORKERS = 15
 REQUEST_TIMEOUT = 30
 SCRAPER_API_URL = "https://api.scraperapi.com/"
-SCRAPER_API_KEY = "17cb5d57fe01142ce83b2eefa772355a"
+SCRAPER_API_KEY = os.getenv("SCRAPERAPI_KEY") or os.getenv("SCRAPER_API_KEY", "")
 COOKIE_LOCK = threading.Lock()
 DB_LOCK = threading.Lock()
 _cookie_index = 0

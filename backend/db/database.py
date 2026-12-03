@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
-DEFAULT_DATABASE_URL = "postgresql+psycopg://dealnest:dealnest@localhost:5432/dealnest_db"
+DEFAULT_DATABASE_URL = "postgresql+psycopg://dealnest@localhost:5432/dealnest_db"
 
 
 def get_database_url() -> str:

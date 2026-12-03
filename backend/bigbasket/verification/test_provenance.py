@@ -8,7 +8,7 @@ from bigbasket import sync, seed_data
 
 class ProvenanceTests(unittest.TestCase):
     def test_csv_entrypoint_is_historical(self):
-        with patch.object(sys,'argv',['sync.py','--from-daily-csv','test-only']), patch.object(sync,'load_daily_csvs',return_value=[]), patch.object(sync,'sync_database',return_value={}) as save:
+        with patch.object(sys,'argv',['sync.py','--from-daily-csv','test-only','--location','HYDERABAD']), patch.object(sync,'load_daily_csvs',return_value=[]), patch.object(sync,'sync_database',return_value={}) as save:
             sync.main()
         save.assert_called_once_with([],location='HYDERABAD',source_type='CSV_IMPORT',data_status='HISTORICAL')
 

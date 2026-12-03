@@ -42,3 +42,16 @@ backend/amazon_now/amazon_cookie_pool.txt
 backend/jiomart/jiomart_cookie.txt
 **/.chrome_profile/
 backend/.chrome_profile/
+
+# Local credentials, private keys, and copies of retailer session files
+.env.*
+!.env.example
+!.env.sample
+*cookie*.txt
+*.pem
+*.key
+*.p12
+*.pfx
+.netrc
+.pgpass
+.aws/

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
+export const DISPLAY_PAGE = 12;
 const PAGE = 48;
 const TTL = 30_000;
 const cache = new Map();
@@ -30,25 +31,28 @@ function compareRows(a, b, sort) {
   return order || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) || a.id - b.id;
 }
 
-function covers(source, filters) {
-  const f = source.filters;
-  if (f.location !== filters.location || f.search !== filters.search ||
-      (f.category !== "all" && f.category !== filters.category)) return false;
-  if (f.scope !== filters.scope && f.scope !== "all" && !(f.scope === "compare" && filters.scope === "five")) return false;
-  // The first lower-coverage row proves that the entire five-store tier is loaded.
-  return source.complete || (filters.scope === "five" && f.sort === "most_stores" &&
-    source.rows.length > 0 && matched(source.rows.at(-1)) < 5);
-}
-
-function getView(key, filters, last) {
-  const now = Date.now();
+function getView(key, filters, checkedAt) {
+  const now = Math.max(Date.now(), checkedAt);
   const direct = cache.get(key);
   if (direct && direct.expires > now) return { data: direct, ready: true };
   const candidates = [...cache.values()].reverse();
-  const source = candidates.find(entry => entry.expires > now && covers(entry, filters));
-  if (source) {
-    const rows = source.rows.filter(r => accepts(r, filters)).sort((a, b) => compareRows(a, b, filters.sort));
-    return { data: { filters, rows, complete: true, expires: source.expires }, ready: true };
+  for (const entry of candidates) {
+    const source = entry.filters;
+    if (entry.expires <= now || source.location !== filters.location || source.search !== filters.search ||
+        (source.category !== "all" && source.category !== filters.category)) continue;
+    const coversScope = source.scope === filters.scope || source.scope === "all" ||
+      (source.scope === "compare" && filters.scope === "five");
+    // For coverage-first ordering, all singles come after the entire comparison tier.
+    const orderedPrefix = source.sort === filters.sort && (coversScope ||
+      (source.scope === "compare" && source.sort === "most_stores"));
+    const complete = (entry.complete && coversScope) || (filters.scope === "five" &&
+      source.scope === "compare" && source.sort === "most_stores" &&
+      entry.rows.length > 0 && matched(entry.rows.at(-1)) < 5);
+    if (!complete && !orderedPrefix) continue;
+    const rows = entry.rows.filter(row => accepts(row, filters));
+    if (!complete && rows.length < DISPLAY_PAGE) continue;
+    if (source.sort !== filters.sort) rows.sort((a, b) => compareRows(a, b, filters.sort));
+    return { data: { filters, rows, complete, nextOffset: rows.length, expires: entry.expires }, ready: true };
   }
   if (direct) return { data: direct, ready: false };
   // A partial page can provide a preview but can never prove there are no more results.
@@ -56,11 +60,11 @@ function getView(key, filters, last) {
   for (const entry of candidates) {
     if (entry.filters.location !== filters.location || entry.expires <= now) continue;
     for (const row of entry.rows) {
-      if (accepts(row, filters)) seen.set(row.comparison_key, row);
+      if (!seen.has(row.comparison_key) && accepts(row, filters)) seen.set(row.comparison_key, row);
     }
   }
   const rows = [...seen.values()].sort((a, b) => compareRows(a, b, filters.sort)).slice(0, PAGE);
-  return { data: rows.length ? { filters, rows, complete: false } : last, ready: false };
+  return { data: rows.length ? { filters, rows, complete: false } : null, ready: false };
 }
 
 function fetchPage(base, key, filters, previous) {
@@ -78,7 +82,8 @@ function fetchPage(base, key, filters, previous) {
     const batch = await response.json();
     const rows = [...(previous?.rows || []), ...batch.slice(0, PAGE)];
     const unique = new Map(rows.map(row => [row.comparison_key, row]));
-    const entry = { filters, rows: [...unique.values()], nextOffset: offset + Math.min(batch.length, PAGE), complete: batch.length <= PAGE,
+    const categories = [...new Set(rows.map(row => row.category_group).filter(Boolean))];
+    const entry = { filters, categories, rows: [...unique.values()], nextOffset: offset + Math.min(batch.length, PAGE), complete: batch.length <= PAGE,
       expires: previous?.expires ?? (Date.now() + TTL) };
     cache.delete(key);
     cache.set(key, entry);
@@ -93,12 +98,12 @@ export function useDeals(base, location, scope, category, search, sort) {
   const filters = useMemo(() => ({ location, scope, category, search: search.trim(), sort }),
     [location, scope, category, search, sort]);
   const key = JSON.stringify(filters);
-  const [snapshot, setSnapshot] = useState({ last: null });
+  const [checkedAt, setCheckedAt] = useState(Date.now);
   const [failure, setFailure] = useState(null);
   const [moreKey, setMoreKey] = useState(null);
-  const view = useMemo(() => getView(key, filters, snapshot.last), [key, filters, snapshot]);
+  const view = useMemo(() => getView(key, filters, checkedAt), [key, filters, checkedAt]);
   useEffect(() => {
-    const refresh = () => setSnapshot(current => ({ ...current }));
+    const refresh = () => setCheckedAt(current => Math.max(Date.now(), current + 1));
     const timer = setInterval(refresh, TTL);
     window.addEventListener("focus", refresh);
     return () => { clearInterval(timer); window.removeEventListener("focus", refresh); };
@@ -109,21 +114,26 @@ export function useDeals(base, location, scope, category, search, sort) {
     if (view.ready && !previous) {
       return;
     }
-    fetchPage(base, key, filters, previous).then(entry => {
+    fetchPage(base, key, filters, previous).then(() => {
       if (active) {
         setMoreKey(null);
         setFailure(null);
-        setSnapshot({ last: entry });
+        setCheckedAt(current => Math.max(Date.now(), current + 1));
       }
     }).catch(error => {
-      if (active) { setFailure({ key, message: error.message }); setMoreKey(null); }
+      if (active) { setFailure({ key, message: error.message, loadMore: Boolean(previous) }); setMoreKey(null); }
     });
     return () => { active = false; };
-  }, [base, key, filters, view, moreKey, snapshot]);
+  }, [base, key, filters, view, moreKey]);
   return {
+    categories: [...new Set([...cache.values()].filter(entry => entry.filters.location === location).flatMap(entry => entry.categories))],
     rows: view.data?.rows || [], loading: (!view.ready && failure?.key !== key) || moreKey === key,
     error: failure?.key === key ? failure.message : null,
     hasMore: view.ready && !view.data.complete, loadMore: () => setMoreKey(key),
-    retry: () => { setFailure(null); setSnapshot(current => ({ ...current })); },
+    retry: () => {
+      if (failure?.key === key && failure.loadMore) setMoreKey(key);
+      setFailure(null);
+      setCheckedAt(current => Math.max(Date.now(), current + 1));
+    },
   };
 }

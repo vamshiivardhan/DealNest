@@ -241,10 +241,6 @@ def compare_products(
              .join(StoreListing, StoreListing.canonical_product_id == Product.id)
              .join(Platform, Platform.id == StoreListing.platform_id))
     search_term = (q or search or '').strip()
-    if search_term:
-        pattern = f"%{search_term}%"
-        query = query.filter(or_(Product.name.ilike(pattern), Product.brand.ilike(pattern),
-                                 StoreListing.raw_title.ilike(pattern), StoreListing.source_brand.ilike(pattern)))
     requested_location = location or DEFAULT_LOCATION
     if requested_location.casefold() != 'all locations':
         query = query.filter(StoreListing.location == requested_location.strip())
@@ -281,6 +277,12 @@ def compare_products(
             or_(StoreListing.data_status == 'HISTORICAL', StoreListing.data_status.is_(None)))
     if data_scope == 'LIVE' and not include_stale:
         query = query.filter(StoreListing.observed_at.between(now-timedelta(seconds=max_age_seconds), now))
+    search_hits = None
+    if search_term and ranked_ids is None:
+        pattern = f'%{search_term}%'
+        hits = query.filter(or_(Product.name.ilike(pattern), Product.brand.ilike(pattern),
+                                StoreListing.raw_title.ilike(pattern), StoreListing.source_brand.ilike(pattern)))
+        search_hits = {row.id for row in hits.with_entities(StoreListing.id)}
     deduped = {}
     for product, listing, retailer in query.order_by(StoreListing.id).all():
         status, issues = provenance(
@@ -335,6 +337,8 @@ def compare_products(
     previous = _previous_prices(db, list(deduped.values()))
     result = []
     for key, offers in grouped.items():
+        if search_hits is not None and not any(o['listing'].id in search_hits for o in offers):
+            continue
         if contains_platform and not any(o["platform"].slug == contains_platform for o in offers):
             continue
         eligible_platforms = {o['platform'].id for o in offers if o['eligible']}

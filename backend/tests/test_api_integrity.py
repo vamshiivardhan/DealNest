@@ -71,6 +71,15 @@ class IntegrityTests(unittest.TestCase):
         hist=self.compare(data_scope='HISTORICAL')[0]
         self.assertIsNone(hist['lowest_price'])
 
+    def test_search_keeps_all_exact_offers_and_cart_identity(self):
+        self.add(raw_title='Acme Iodised Salt')
+        self.add('jiomart', raw_title='Acme Iodized Salt')
+        row = self.compare()[0]
+        result = self.compare(q='iodised', min_stores=2)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]['comparison_key'], row['comparison_key'])
+        self.assertEqual(result[0]['matched_store_count'], 2)
+
     def test_equivalent_pack_and_different_pack(self):
         self.add();self.add('jiomart',source_quantity='1000 g',current_selling_price=25)
         rows=self.compare(multi_store_only=True)

@@ -51,7 +51,7 @@ COOKIE_POOL_PATH = Path(__file__).resolve().parent / "blinkit_cookie_pool.txt"
 CATEGORIES_PATH = Path(__file__).resolve().parent / "categories.json"
 REFERENCE_ROOT = Path("/Users/vamshij/Desktop/smartloots/A_SmartLoots/BL")
 # Blinkit's web consumer client identifier, matching the reference scraper.
-AUTH_KEY = "c761ec3633c22afad934fb17a66385c1c06c5472b4898b866b7306186d0bb477"
+AUTH_KEY = os.getenv("BLINKIT_AUTH_KEY", "")
 SCRAPERAPI_URL = "https://api.scraperapi.com"
 SCRAPERAPI_KEY = os.getenv("SCRAPERAPI_KEY", "").strip()
 QUANTITY_RE = re.compile(r"(?:\s*[-,:|–—]\s*)?(\d+(?:\.\d+)?\s*(?:x\s*\d+(?:\.\d+)?\s*)?(?:kg|kgs|g|gm|gms|grams?|l|ltr|litres?|liters?|ml|millilitres?|milliliters?|pcs?|pieces?|units?|pack))\s*$", re.I)
