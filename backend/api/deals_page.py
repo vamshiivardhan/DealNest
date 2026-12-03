@@ -26,10 +26,13 @@ def live_page(db, *, now, max_age, location, platform, platform_id, store_id, se
         params.update(slug=platform.casefold().replace('_','-'), platform=platform.casefold())
     product_join = ''
     filters.append('l.canonical_product_id IS NOT NULL')
+    search_column = ''
+    search_group = ''
     if search:
         product_join = 'JOIN canonical_products c ON c.id=l.canonical_product_id'
-        filters.append('''(c.name ILIKE :q OR c.brand ILIKE :q OR l.raw_title ILIKE :q
-                          OR l.source_brand ILIKE :q)''')
+        search_column = ''', (c.name ILIKE :q OR c.brand ILIKE :q OR l.raw_title ILIKE :q
+                             OR l.source_brand ILIKE :q) AS search_hit'''
+        search_group = 'AND bool_or(search_hit)'
         params['q'] = '%' + search + '%'
     # Preserve duplicate UID/store resolution even for installations without the legacy UID constraint.
     category_filter = ''
@@ -85,7 +88,7 @@ def live_page(db, *, now, max_age, location, platform, platform_id, store_id, se
                    CASE WHEN l.current_mrp>0 AND l.current_mrp<'Infinity'::float8
                         THEN round(l.current_mrp::numeric,2) END AS mrp,
                    (l.identity_key<>'' AND l.location_verified AND coalesce(l.store_id,'')<>''
-                    AND l.observed_at<>l.imported_at AND l.in_stock IS NOT NULL) AS verified
+                    AND l.observed_at<>l.imported_at AND l.in_stock IS NOT NULL) AS verified {search_column}
             FROM store_listings l JOIN platforms p ON p.id=l.platform_id
             {product_join}
             WHERE {' AND '.join(filters)} {{tier_filter}}
@@ -102,7 +105,7 @@ def live_page(db, *, now, max_age, location, platform, platform_id, store_id, se
                    max(a.observed_at) AS seen, {drop} AS drop_amount
             FROM candidates a {history_join}
             GROUP BY a.location,a.match
-            HAVING (:required=1 OR count(*) FILTER (WHERE ok)>=:required) {contains}
+            HAVING (:required=1 OR count(*) FILTER (WHERE ok)>=:required) {contains} {search_group}
         )
         SELECT ids FROM grouped JOIN store_listings leader ON leader.id=first_id
         {leader_product} WHERE true {category_filter}

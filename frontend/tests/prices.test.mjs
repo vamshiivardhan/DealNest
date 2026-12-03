@@ -15,8 +15,15 @@ const render = (o) => renderToStaticMarkup(React.createElement(ProductCard, {
 test('actual product card uses API selling price and its own retailer URL', () => {
   const html=render(offer);
   assert.ok(html.includes('₹27'));
-  assert.ok(!html.includes('₹40'));
+  assert.match(html, /<del title="MRP">₹40<\/del>/);
   assert.ok(html.includes(`href="${offer.url}"`));
+});
+test('higher previous price takes precedence and comparisons require a valid selling price', () => {
+  assert.match(render({...offer,previous_price:32}), /<del title="Previous selling price">₹32<\/del>/);
+  assert.match(render({...offer,previous_price:25}), /<del title="MRP">₹40<\/del>/);
+  for (const overrides of [{current_price:null}, {in_stock:false}, {mrp:27,previous_price:25}]) {
+    assert.doesNotMatch(render({...offer,...overrides}), /<del/);
+  }
 });
 test('historical and stale prices are explicitly labelled', () => {
   assert.match(render({...offer,data_status:'HISTORICAL'}), /Historical observation/);
