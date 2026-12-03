@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDownUp, ArrowUpRight, Boxes, ChevronDown, Grid2X2, History, Layers3, MapPin, Search, ShoppingBasket, X } from "lucide-react";
+import { ArrowDownUp, ArrowUpRight, Award, Boxes, ChevronDown, Grid2X2, History, Layers3, MapPin, Search, ShoppingBasket, X } from "lucide-react";
 import { API, DEFAULT_LOCATION, STORES } from "./catalog.js";
 import { ProductCard, ProductImage, StoreMark } from "./ProductCard.jsx";
 import HistoryDialog from "./HistoryDialog.jsx";
@@ -112,9 +112,9 @@ export default function App() {
           </Select>
         </div>
         <div className="store-tabs" aria-label="Platform filters">
-          {[{ slug: "compare", name: "Compare All 5" }, { slug: "all", name: "All Platforms" }, ...STORES].map(store =>
+          {[{ slug: "compare", name: "Compare All 5" }, { slug: "five", name: "5 Stores" }, { slug: "all", name: "All Platforms" }, ...STORES].map(store =>
             <button key={store.slug} aria-pressed={scope === store.slug} onClick={() => setScope(store.slug)}>
-              {store.mark ? <StoreMark store={store} /> : store.slug === "compare" ? <Layers3 size={15} /> : <Boxes size={15} />}{store.name}
+              {store.mark ? <StoreMark store={store} /> : store.slug === "compare" ? <Layers3 size={15} /> : store.slug === "five" ? <Award size={15} /> : <Boxes size={15} />}{store.name}
             </button>)}
         </div>
         <div className="category-pills" role="group" aria-label="Filter by category">

@@ -13,7 +13,8 @@ function matched(row) {
 function accepts(row, { scope, category, search }) {
   if (category !== "all" && row.category_group !== category) return false;
   if (scope === "compare" && matched(row) < 2) return false;
-  if (!["compare", "all"].includes(scope) && !row.offers.some(o => o.platform_slug === scope)) return false;
+  if (scope === "five" && matched(row) !== 5) return false;
+  if (!["compare", "five", "all"].includes(scope) && !row.offers.some(o => o.platform_slug === scope)) return false;
   const term = search.toLowerCase();
   return !term || [row.canonical_name, row.canonical_brand, ...row.offers.flatMap(o => [o.name, o.brand])]
     .some(value => value?.toLowerCase().includes(term));
@@ -39,11 +40,14 @@ function getView(key, filters, checkedAt) {
     const source = entry.filters;
     if (entry.expires <= now || source.location !== filters.location || source.search !== filters.search ||
         (source.category !== "all" && source.category !== filters.category)) continue;
-    const coversScope = source.scope === filters.scope || source.scope === "all";
+    const coversScope = source.scope === filters.scope || source.scope === "all" ||
+      (source.scope === "compare" && filters.scope === "five");
     // For coverage-first ordering, all singles come after the entire comparison tier.
     const orderedPrefix = source.sort === filters.sort && (coversScope ||
       (source.scope === "compare" && source.sort === "most_stores"));
-    const complete = entry.complete && coversScope;
+    const complete = (entry.complete && coversScope) || (filters.scope === "five" &&
+      source.scope === "compare" && source.sort === "most_stores" &&
+      entry.rows.length > 0 && matched(entry.rows.at(-1)) < 5);
     if (!complete && !orderedPrefix) continue;
     const rows = entry.rows.filter(row => accepts(row, filters));
     if (!complete && rows.length < DISPLAY_PAGE) continue;
@@ -69,7 +73,7 @@ function fetchPage(base, key, filters, previous) {
   if (pending.has(requestKey)) return pending.get(requestKey);
   const { scope, location, search, category, sort } = filters;
   const params = new URLSearchParams({ location, sort, skip: String(offset), limit: String(PAGE + 1) });
-  if (scope === "compare") params.set("min_stores", "2");
+  if (scope === "compare" || scope === "five") params.set("min_stores", scope === "five" ? "5" : "2");
   else if (scope !== "all") params.set("contains_platform", scope);
   if (category !== "all") params.set("category", category);
   if (search) params.set("q", search);
