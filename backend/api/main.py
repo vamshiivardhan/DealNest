@@ -1,3 +1,4 @@
+import os
 from datetime import datetime, timedelta
 from collections import OrderedDict
 from threading import Lock
@@ -42,6 +43,12 @@ app = FastAPI(
     description="Grocery price aggregation and cross-platform comparison",
 )
 
+_extra_origins = [
+    origin.strip()
+    for origin in os.getenv("ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -51,6 +58,8 @@ app.add_middleware(
         "http://127.0.0.1:5174",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        "https://deallnest.netlify.app",
+        *_extra_origins,
     ],
     allow_credentials=True,
     allow_methods=["*"],
