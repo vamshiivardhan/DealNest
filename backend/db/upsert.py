@@ -361,6 +361,9 @@ def _quantity_label(product: Product) -> str:
 def ensure_upsert_schema(db: Session) -> None:
     """Add the small set of fields needed by shared upserts to older databases."""
     bind = db.get_bind()
+    engine = getattr(bind, "engine", bind)
+    if getattr(engine.dialect, "name", "") == "postgresql" and getattr(engine, "_dealnest_upsert_schema_ready", False):
+        return
     Base.metadata.create_all(bind=bind)
     inspector = inspect(bind)
     additions = {
@@ -495,6 +498,8 @@ def ensure_upsert_schema(db: Session) -> None:
         db.execute(text("CREATE INDEX IF NOT EXISTS ix_unindexed_live_listings ON store_listings(id) "
                         "WHERE data_status='LIVE' AND identity_key IS NULL"))
         db.commit()
+        if getattr(engine.dialect, "name", "") == "postgresql":
+            engine._dealnest_upsert_schema_ready = True
     except Exception:
         db.rollback()
         raise
@@ -637,8 +642,11 @@ def upsert_platform_items(
         listings_by_uid_exact: dict[tuple[str, str | None, str | None], StoreListing] = {}
         listings_by_uid_any: dict[str, StoreListing] = {}
         listings_by_product: dict[tuple[int, str | None, str | None], StoreListing] = {}
+        listings_by_product_obj: dict[tuple[int, str | None, str | None], StoreListing] = {}
         unkeyed_listings = {}
+        listing_obj_by_id: dict[int, StoreListing] = {}
         for existing_listing in platform_listings:
+            listing_obj_by_id[existing_listing.id] = existing_listing
             if existing_listing.platform_uid.startswith("product-"):
                 evidence = (existing_listing.raw_title, existing_listing.source_brand, existing_listing.source_quantity,
                             existing_listing.location, existing_listing.store_id)
@@ -654,6 +662,34 @@ def upsert_platform_items(
                     (existing_listing.canonical_product_id, existing_listing.location, existing_listing.store_id),
                     existing_listing,
                 )
+
+        # Preload non-synthetic PriceHistory once per batch instead of 3 SQL queries per item.
+        latest_price_by_listing: dict[int, float] = {}
+        history_prices_by_listing: dict[int, set[float]] = {}
+        if listing_obj_by_id:
+            history_rows = (
+                db.query(PriceHistory.store_listing_id, PriceHistory.selling_price)
+                .filter(
+                    PriceHistory.store_listing_id.in_(listing_obj_by_id.keys()),
+                    PriceHistory.is_synthetic.is_(False),
+                )
+                .order_by(
+                    PriceHistory.store_listing_id,
+                    PriceHistory.recorded_at.desc(),
+                    PriceHistory.id.desc(),
+                )
+                .all()
+            )
+            for lid, selling_price in history_rows:
+                listing_ref = listing_obj_by_id.get(lid)
+                if listing_ref is None:
+                    continue
+                lkey = id(listing_ref)
+                raw_price = float(selling_price)
+                if lkey not in latest_price_by_listing:
+                    latest_price_by_listing[lkey] = round(raw_price, 2)
+                history_prices_by_listing.setdefault(lkey, set()).add(raw_price)
+
         product_by_key = {}
         for existing_product in products:
             keys = {row.identity_key if row.identity_key is not None else identity(row)[0]
@@ -663,6 +699,7 @@ def upsert_platform_items(
                 if key:
                     product_by_key.setdefault(key, existing_product)
 
+        created_listings: list[StoreListing] = []
         stats = {"processed": 0, "created": 0, "updated": 0, "price_changes": 0, "skipped_stale": 0}
         for item in items:
             if not isinstance(item, dict):
@@ -708,7 +745,6 @@ def upsert_platform_items(
                     image_url=image_url,
                 )
                 db.add(product)
-                db.flush()
                 if key:
                     product_by_key[key] = product
             else:
@@ -724,7 +760,9 @@ def upsert_platform_items(
                 product.category = str(item["category"]).strip()[:100] or None
 
             if not external_id and listing is None:
-                listing = listings_by_product.get((product.id, location, item_store_id))
+                listing = listings_by_product_obj.get((id(product), location, item_store_id))
+                if listing is None and product.id is not None:
+                    listing = listings_by_product.get((product.id, location, item_store_id))
 
             now = datetime.utcnow()
             item_observed_at = _parse_observed_at(item.get("observed_at")) or batch_observed_at
@@ -732,9 +770,11 @@ def upsert_platform_items(
             effective_observed_at = item_observed_at
 
             if listing is None:
+                if not external_id and product.id is None:
+                    db.flush()
                 uid_value = external_id or f"product-{product.id}"
                 listing = StoreListing(
-                    canonical_product_id=product.id,
+                    **({"canonical_product_id": product.id} if product.id is not None else {"product": product}),
                     platform_id=platform.id,
                     platform_uid=uid_value,
                     raw_title=name[:500],
@@ -753,10 +793,12 @@ def upsert_platform_items(
                     data_status=effective_status,
                 )
                 db.add(listing)
-                db.flush()
+                created_listings.append(listing)
                 listings_by_uid_exact[(uid_value, location, item_store_id)] = listing
                 listings_by_uid_any.setdefault(uid_value, listing)
-                listings_by_product[(product.id, location, item_store_id)] = listing
+                listings_by_product_obj[(id(product), location, item_store_id)] = listing
+                if product.id is not None:
+                    listings_by_product[(product.id, location, item_store_id)] = listing
                 stats["created"] += 1
             else:
                 existing_is_live = (
@@ -782,9 +824,10 @@ def upsert_platform_items(
 
                 if stale_overwrite:
                     if effective_observed_at is not None:
+                        hist_product = listing.product or product
                         db.add(PriceHistory(
-                            store_listing_id=listing.id,
-                            product_id=listing.canonical_product_id or product.id,
+                            **({"store_listing_id": listing.id} if listing.id is not None else {"listing": listing}),
+                            **({"product_id": hist_product.id} if hist_product.id is not None else {"product": hist_product}),
                             platform_id=platform.id,
                             selling_price=price,
                             mrp=mrp,
@@ -799,14 +842,17 @@ def upsert_platform_items(
                             location=location,
                             store_id=str(item["store_id"]) if item.get("store_id") is not None else None,
                         ))
+                        history_prices_by_listing.setdefault(id(listing), set()).add(price)
                         stats["price_changes"] += 1
-                        db.flush()
                     stats["skipped_stale"] += 1
                     stats["processed"] += 1
                     continue
 
-                old_product_id = listing.canonical_product_id
-                listing.canonical_product_id = product.id
+                old_product = listing.product
+                if product.id is not None:
+                    listing.canonical_product_id = product.id
+                else:
+                    listing.product = product
                 listing.raw_title = name[:500]
                 listing.url = item_url
                 listing.image_url = image_url or listing.image_url
@@ -822,7 +868,9 @@ def upsert_platform_items(
                 if effective_observed_at is not None:
                     listing.last_updated = effective_observed_at
                 stats["updated"] += 1
-                if old_product_id != product.id:
+                if old_product is not product and listing.id is not None:
+                    if product.id is None:
+                        db.flush()
                     db.query(PriceHistory).filter(
                         PriceHistory.store_listing_id == listing.id
                     ).update({PriceHistory.product_id: product.id,
@@ -839,31 +887,15 @@ def upsert_platform_items(
             if listing.platform_uid:
                 listings_by_uid_exact[(listing.platform_uid, listing.location, listing.store_id)] = listing
                 listings_by_uid_any.setdefault(listing.platform_uid, listing)
+            listings_by_product_obj[(id(product), listing.location, listing.store_id)] = listing
             if listing.canonical_product_id is not None:
                 listings_by_product[(listing.canonical_product_id, listing.location, listing.store_id)] = listing
 
-            latest = db.query(PriceHistory).filter(
-                PriceHistory.store_listing_id == listing.id,
-                PriceHistory.is_synthetic.is_(False),
-            ).order_by(PriceHistory.recorded_at.desc(), PriceHistory.id.desc()).first()
-            if latest is None:
-                # Include legacy snapshots that predate product/platform columns.
-                latest = db.query(PriceHistory).filter(
-                    PriceHistory.store_listing_id == listing.id,
-                    PriceHistory.product_id.is_(None),
-                    PriceHistory.is_synthetic.is_(False),
-                ).order_by(PriceHistory.recorded_at.desc(), PriceHistory.id.desc()).first()
-
-            has_older_different = (
-                db.query(PriceHistory.id)
-                .filter(
-                    PriceHistory.store_listing_id == listing.id,
-                    PriceHistory.selling_price != price,
-                    PriceHistory.is_synthetic.is_(False),
-                )
-                .first()
-                is not None
-            )
+            lkey = id(listing)
+            latest_price = latest_price_by_listing.get(lkey)
+            has_older_different = any(p != price for p in history_prices_by_listing.get(lkey, ()))
+            listing_ref_kwargs = {"store_listing_id": listing.id} if listing.id is not None else {"listing": listing}
+            product_ref_kwargs = {"product_id": product.id} if product.id is not None else {"product": product}
 
             history_recorded_at = effective_observed_at or now
             if (
@@ -873,8 +905,8 @@ def upsert_platform_items(
                 and not has_older_different
             ):
                 db.add(PriceHistory(
-                    store_listing_id=listing.id,
-                    product_id=product.id,
+                    **listing_ref_kwargs,
+                    **product_ref_kwargs,
                     platform_id=platform.id,
                     selling_price=previous_price,
                     mrp=mrp,
@@ -890,8 +922,8 @@ def upsert_platform_items(
                     store_id=str(item["store_id"]) if item.get("store_id") is not None else None,
                 ))
                 db.add(PriceHistory(
-                    store_listing_id=listing.id,
-                    product_id=product.id,
+                    **listing_ref_kwargs,
+                    **product_ref_kwargs,
                     platform_id=platform.id,
                     selling_price=price,
                     mrp=mrp,
@@ -906,12 +938,13 @@ def upsert_platform_items(
                     location=location,
                     store_id=str(item["store_id"]) if item.get("store_id") is not None else None,
                 ))
+                latest_price_by_listing[lkey] = price
+                history_prices_by_listing.setdefault(lkey, set()).add(price)
                 stats["price_changes"] += 2
-                db.flush()
-            elif latest is None or round(float(latest.selling_price), 2) != price:
+            elif latest_price is None or latest_price != price:
                 db.add(PriceHistory(
-                    store_listing_id=listing.id,
-                    product_id=product.id,
+                    **listing_ref_kwargs,
+                    **product_ref_kwargs,
                     platform_id=platform.id,
                     selling_price=price,
                     mrp=mrp,
@@ -926,8 +959,9 @@ def upsert_platform_items(
                     location=location,
                     store_id=str(item["store_id"]) if item.get("store_id") is not None else None,
                 ))
+                latest_price_by_listing[lkey] = price
+                history_prices_by_listing.setdefault(lkey, set()).add(price)
                 stats["price_changes"] += 1
-                db.flush()
             stats["processed"] += 1
 
         db.commit()
