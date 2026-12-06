@@ -72,7 +72,7 @@ function fetchPage(base, key, filters, previous) {
   const requestKey = JSON.stringify([base, key, offset]);
   if (pending.has(requestKey)) return pending.get(requestKey);
   const { scope, location, search, category, sort } = filters;
-  const params = new URLSearchParams({ location, sort, skip: String(offset), limit: String(PAGE + 1) });
+  const params = new URLSearchParams({ location, sort, skip: String(offset), limit: String(PAGE + 1), max_age_seconds: "2592000" });
   if (scope === "compare" || scope === "five") params.set("min_stores", scope === "five" ? "5" : "2");
   else if (scope !== "all") params.set("contains_platform", scope);
   if (category !== "all") params.set("category", category);
