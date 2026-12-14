@@ -1,6 +1,6 @@
 import { ArrowLeft, Minus, Plus, ShoppingBasket, Trash2 } from "lucide-react";
 import { cartMatrix, money, STORES } from "./catalog.js";
-import { StoreMark, StorePrice } from "./ProductCard.jsx";
+import { ProductImage, StoreMark, StorePrice } from "./ProductCard.jsx";
 
 function Matrix({ location, lines, change }) {
   const { rows, totals, best, savings } = cartMatrix(lines);
@@ -11,7 +11,8 @@ function Matrix({ location, lines, change }) {
       <table className="matrix">
         <thead><tr><th scope="col">Shopping list</th>{STORES.map(s => <th key={s.slug} scope="col"><span className="store-name"><StoreMark store={s} />{s.name}</span></th>)}</tr></thead>
         <tbody>{rows.map(({ product, quantity, amounts, offers }) => <tr key={product.comparison_key}>
-          <th scope="row"><strong>{product.name}</strong><small>{product.quantity}</small>
+          <th scope="row"><div className="cart-product"><ProductImage product={product} />
+            <span><strong>{product.name}</strong><small>{product.quantity}</small></span></div>
             <div className="quantity">
               <button aria-label={"Decrease quantity of " + product.name} disabled={quantity === 1} onClick={() => change(product, -1)}><Minus /></button>
               <span>{quantity}</span>

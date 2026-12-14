@@ -72,7 +72,7 @@ function fetchPage(base, key, filters, previous) {
   const requestKey = JSON.stringify([base, key, offset]);
   if (pending.has(requestKey)) return pending.get(requestKey);
   const { scope, location, search, category, sort } = filters;
-  const params = new URLSearchParams({ location, sort, skip: String(offset), limit: String(PAGE + 1) });
+  const params = new URLSearchParams({ location, sort, skip: String(offset), limit: String(PAGE + 1), max_age_seconds: "2592000" });
   if (scope === "compare" || scope === "five") params.set("min_stores", scope === "five" ? "5" : "2");
   else if (scope !== "all") params.set("contains_platform", scope);
   if (category !== "all") params.set("category", category);
@@ -82,8 +82,7 @@ function fetchPage(base, key, filters, previous) {
     const batch = await response.json();
     const rows = [...(previous?.rows || []), ...batch.slice(0, PAGE)];
     const unique = new Map(rows.map(row => [row.comparison_key, row]));
-    const categories = [...new Set(rows.map(row => row.category_group).filter(Boolean))];
-    const entry = { filters, categories, rows: [...unique.values()], nextOffset: offset + Math.min(batch.length, PAGE), complete: batch.length <= PAGE,
+    const entry = { filters, rows: [...unique.values()], nextOffset: offset + Math.min(batch.length, PAGE), complete: batch.length <= PAGE,
       expires: previous?.expires ?? (Date.now() + TTL) };
     cache.delete(key);
     cache.set(key, entry);
@@ -126,7 +125,6 @@ export function useDeals(base, location, scope, category, search, sort) {
     return () => { active = false; };
   }, [base, key, filters, view, moreKey]);
   return {
-    categories: [...new Set([...cache.values()].filter(entry => entry.filters.location === location).flatMap(entry => entry.categories))],
     rows: view.data?.rows || [], loading: (!view.ready && failure?.key !== key) || moreKey === key,
     error: failure?.key === key ? failure.message : null,
     hasMore: view.ready && !view.data.complete, loadMore: () => setMoreKey(key),

@@ -3,9 +3,11 @@ from datetime import timedelta
 
 from sqlalchemy import text
 
+from api.categories import is_display_category, sql_category
+
 
 def live_page(db, *, now, max_age, location, platform, platform_id, store_id, search,
-              category, category_rules, title_rules, required, sort, limit, skip, contains_platform):
+              category, required, sort, limit, skip, contains_platform):
     filters = [
         "l.data_status='LIVE'", "p.internal_code IN ('dmart','amazon-now','jiomart','bigbasket','blinkit')",
         "l.source_platform=p.internal_code", "l.source_type IN ('LIVE','AUTHORIZED_API')",
@@ -36,17 +38,12 @@ def live_page(db, *, now, max_age, location, platform, platform_id, store_id, se
         params['q'] = '%' + search + '%'
     # Preserve duplicate UID/store resolution even for installations without the legacy UID constraint.
     category_filter = ''
-    if category and category.casefold() not in {'all', 'all categories'}:
-        cases = []
-        for index, (column, rules) in enumerate([('c.category', category_rules), ('leader.raw_title', title_rules)]):
-            for i, (name, words) in enumerate(rules):
-                token = f'cat{index}_{i}'
-                params[token] = ['%' + w + '%' for w in words]
-                params[token+'_label'] = name
-                cases.append(f'WHEN lower({column}) LIKE ANY (:{token}) THEN :{token}_label')
-        expression = 'CASE ' + ' '.join(cases) + " ELSE 'Other' END"
-        category_filter = f'AND (lower(c.category)=lower(:category) OR lower({expression})=lower(:category))'
-        params['category'] = category
+    if category and category.strip() and category.strip().casefold() not in {'all', 'all categories'}:
+        if is_display_category(category):
+            category_filter = f'AND lower({sql_category(params)})=lower(:category)'
+        else:
+            category_filter = 'AND lower(c.category)=lower(:category)'
+        params['category'] = category.strip()
     contains = ''
     if contains_platform:
         params['contains'] = contains_platform

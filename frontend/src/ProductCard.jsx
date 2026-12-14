@@ -1,19 +1,18 @@
 import React, { memo, useState } from "react";
-import { ArrowUpRight, Check, History, Package, Plus } from "lucide-react";
+import { ArrowUpRight, Check, History, Plus } from "lucide-react";
 import { dateLabel, money, STORES, storeOffers } from "./catalog.js";
 import { offerPresentation } from "./priceIntegrity.js";
 
-export function StoreMark({ store }) {
-  return <span aria-hidden="true" className={"store-mark mark-" + store.slug}>{store.mark}</span>;
+export function ProductImage({ product }) {
+  const [failedUrl, setFailedUrl] = useState(null);
+  const url = product.image_url;
+  if (!url || url === failedUrl) return null;
+  return <img className="product-thumbnail" src={url} width={112} height={112} alt=""
+    loading="lazy" decoding="async" onError={() => setFailedUrl(url)} />;
 }
 
-export function ProductImage({ product }) {
-  const [failed, setFailed] = useState(null);
-  return <div className="product-image">
-    {product.image_url && failed !== product.image_url
-      ? <img src={product.image_url} alt="" loading="lazy" decoding="async" onError={() => setFailed(product.image_url)} />
-      : <Package size={24} aria-label="Product image unavailable" />}
-  </div>;
+export function StoreMark({ store }) {
+  return <span aria-hidden="true" className={"store-mark mark-" + store.slug}>{store.mark}</span>;
 }
 
 export function StorePrice({ offer, selling, quantity = 1, linked = false }) {
@@ -52,7 +51,7 @@ function Offer({ offer, duplicate }) {
     : <div className="offer" title={title}>{body}</div>;
 }
 
-export const ProductCard = memo(function ProductCard({ product, onShowHistory, onAdd, quantity, showLocation }) {
+export const ProductCard = memo(function ProductCard({ product, retailer, onShowHistory, onAdd, quantity, showLocation }) {
   return <article className="product-card">
     <div className="product-head">
       <ProductImage product={product} />
@@ -68,7 +67,7 @@ export const ProductCard = memo(function ProductCard({ product, onShowHistory, o
         </button>
       </div>
     </div>
-    <div className="store-strip">{STORES.map(store => {
+    <div className={"store-strip" + (retailer ? " single-store" : "")}>{(retailer ? [retailer] : STORES).map(store => {
       const offers = storeOffers(product, store.slug);
       const best = offers.some(o => o.is_lowest && o.in_stock && o.comparison_eligible);
       return <div key={store.slug} className={"store-cell" + (best ? " best" : "") + (!offers.length ? " missing" : "")}>

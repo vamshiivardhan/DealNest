@@ -1,17 +1,31 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDownUp, ArrowUpRight, Award, Boxes, ChevronDown, Grid2X2, History, Layers3, MapPin, Search, ShoppingBasket, X } from "lucide-react";
+import { ArrowDownUp, ArrowUpRight, Award, Boxes, ChevronDown, Grid2X2, History, Layers3, MapPin, Search, ShoppingBasket, Zap, X } from "lucide-react";
 import { API, DEFAULT_LOCATION, STORES } from "./catalog.js";
 import { ProductCard, ProductImage, StoreMark } from "./ProductCard.jsx";
 import HistoryDialog from "./HistoryDialog.jsx";
+import StoreStatus from "./StoreStatus.jsx";
 import SmartCart from "./SmartCart.jsx";
 import { DISPLAY_PAGE, useDeals } from "./useDeals.js";
 
 export { ProductCard };
-const standardCategories = ["Fruits & Vegetables", "Dairy, Bread & Eggs", "Staples", "Snacks", "Beverages", "Household", "Personal Care", "Other"];
+const categories = ["all", "Dairy, Bread & Eggs", "Pantry & Condiments", "Beverages",
+  "Meat & Seafood", "Household", "Personal Care", "Fruits & Vegetables", "Staples", "Snacks",
+  "Baby Care", "Pet Supplies", "Electronics & Appliances", "Clothing & Accessories",
+  "Books & Stationery", "Toys & Recreation", "Other"];
+// Delivery estimates are supplied by the design reference, not a live retailer feed.
+const retailerStrip = [
+  { slug: "blinkit", estimate: "10 min" },
+  { slug: "bigbasket", estimate: "30 min" },
+  { slug: "amazon-now", estimate: "2 hrs" },
+  { slug: "jiomart" },
+  { slug: "dmart" },
+].map(item => ({ ...STORES.find(store => store.slug === item.slug), ...item }));
+
 const sorts = { most_stores: "Most stores", lowest_price: "Lowest price", most_savings: "Most savings", biggest_drop: "Biggest drop", recent: "Recently seen" };
 const views = [["explorer", "Deals Explorer", Grid2X2], ["cart", "Smart Cart", ShoppingBasket], ["history", "Price History", History]];
 function currentView() {
   const view = window.location.hash.slice(1);
+  if (STORES.some(store => view === "/stores/" + store.slug)) return view;
   return views.some(([key]) => key === view) ? view : "explorer";
 }
 
@@ -65,8 +79,9 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [query]);
 
-  const deals = useDeals(API, location, scope, category, term, sort);
-  const categories = new Set(["all", ...standardCategories, ...deals.categories, category]);
+  const retailer = STORES.find(store => view === "/stores/" + store.slug);
+  const deals = useDeals(API, location, retailer?.slug ?? scope, retailer ? "all" : category,
+    retailer ? "" : term, retailer ? "recent" : sort);
   const pageKey = JSON.stringify([location, scope, category, term, sort, view]);
   const limit = page.key === pageKey ? page.limit : DISPLAY_PAGE;
   const products = deals.rows.slice(0, limit);
@@ -97,6 +112,8 @@ export default function App() {
     </div></header>
     {metaError && <div className="wrap notice" role="alert">Store and location filters couldn’t load. <button onClick={() => setMetaAttempt(n => n + 1)}>Retry</button></div>}
     {view === "cart" ? <SmartCart lines={cartHere} change={change} /> : <main className="wrap explorer">
+      {retailer ? <StoreStatus key={retailer.slug + location} retailer={retailer} location={location}
+        displayed={products.length} /> : <>
       {history ? <div className="subhead"><h1>Price History</h1><p className="intro">Choose a product to see its recorded prices by store.</p></div> :
         <section className="hero">
           <div className="hero-copy">
@@ -111,28 +128,38 @@ export default function App() {
             {Object.entries(sorts).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
           </Select>
         </div>
+        <div className="retailer-strip" role="group" aria-label="Retailer pages">
+          {retailerStrip.map(store =>
+            <a key={store.slug} className="retailer-card" href={"#/stores/" + store.slug}>
+              <StoreMark store={store} />
+              <span className="retailer-copy"><strong>{store.name}</strong>
+                <small>{store.estimate ? <><Zap size={12} aria-hidden="true" />Est. {store.estimate}</>
+                  : "View prices"}</small>
+              </span>
+            </a>)}
+        </div>
         <div className="store-tabs" aria-label="Platform filters">
-          {[{ slug: "compare", name: "Compare All 5" }, { slug: "five", name: "5 Stores" }, { slug: "all", name: "All Platforms" }, ...STORES].map(store =>
+          {[{ slug: "compare", name: "Compare All 5" }, { slug: "five", name: "5 Stores" }, { slug: "all", name: "All Platforms" }].map(store =>
             <button key={store.slug} aria-pressed={scope === store.slug} onClick={() => setScope(store.slug)}>
-              {store.mark ? <StoreMark store={store} /> : store.slug === "compare" ? <Layers3 size={15} /> : store.slug === "five" ? <Award size={15} /> : <Boxes size={15} />}{store.name}
+              {store.slug === "compare" ? <Layers3 size={15} /> : store.slug === "five" ? <Award size={15} /> : <Boxes size={15} />}{store.name}
             </button>)}
         </div>
         <div className="category-pills" role="group" aria-label="Filter by category">
-          {[...categories].map(name => <button key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>
+          {categories.map(name => <button key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>
             {name === "all" ? "All Categories" : name}
           </button>)}
         </div>
-      </section>
+      </section></>}
       <section aria-label={history ? "Product price histories" : "Product comparisons"}>
-        <div className="section-title"><h2>{history ? "Product histories" : "Product comparisons"}</h2>
+        <div className="section-title"><h2>{history ? "Product histories" : retailer ? "Store listings" : "Product comparisons"}</h2>
           <span aria-live="polite">{(products.length > 0 || (!deals.loading && !deals.error)) ? "Showing " + products.length + (products.length === 1 ? " product" : " products") : ""}</span></div>
         {deals.error && <p role="alert" className="notice">{deals.error} <button onClick={deals.retry}>Try again</button></p>}
         {products.length ? history ? <div className="history-list">{products.map(p =>
           <button key={p.comparison_key} onClick={() => setSelected(p)}><ProductImage product={p} /><span><strong>{p.name}</strong><small>{[p.quantity, p.location].filter(Boolean).join(" · ")}</small></span><ArrowUpRight /></button>)}</div>
-          : <div className="cards">{products.map(p => <ProductCard key={p.comparison_key} product={p} onShowHistory={setSelected} onAdd={add}
+          : <div className="cards">{products.map(p => <ProductCard key={p.comparison_key} product={p} retailer={retailer} onShowHistory={setSelected} onAdd={add}
             quantity={cartHere.find(l => l.product.comparison_key === p.comparison_key)?.quantity} showLocation={location === "All locations"} />)}</div>
           : deals.loading ? <div role="status" className="loading-box">Loading products…</div>
-          : !deals.error && <div className="empty"><Search /><h2>No matching products</h2><p>Try a different store, category or search for this location.</p><button className="button" onClick={reset}>Clear filters</button></div>}
+          : !deals.error && <div className="empty"><Search /><h2>No matching products</h2>{retailer ? <p>No listings for this location in the past 30 days.</p> : <><p>Try a different store, category or search for this location.</p><button className="button" onClick={reset}>Clear filters</button></>}</div>}
         {(limit < deals.rows.length || deals.hasMore) && <button className="load-more button" disabled={deals.loading && limit >= deals.rows.length} onClick={() => {
           if (limit >= deals.rows.length) deals.loadMore();
           setPage({ key: pageKey, limit: limit + DISPLAY_PAGE });
