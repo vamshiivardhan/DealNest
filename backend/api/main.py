@@ -1,10 +1,11 @@
 import os
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from collections import OrderedDict
 from threading import Lock
 from time import monotonic
 from pydantic_core import to_json
 from fastapi import Request, Response
+from api.categories import category_group, is_display_category
 from api.deals_page import live_page
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
@@ -12,13 +13,13 @@ from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import and_, desc, func, or_
+from sqlalchemy import and_, desc, func, or_, text
 from sqlalchemy.orm import Session
 
 from db.database import SessionLocal, get_db
 from db.models import Platform, PriceHistory, Product, StoreListing
 from db.upsert import _extract_name_quantity, ensure_upsert_schema, format_display_quantity
-from api.integrity import DEFAULT_LOCATION, DEFAULT_MAX_AGE, identity, price, provenance, utc, retailer_link
+from api.integrity import DEFAULT_LOCATION, DEFAULT_MAX_AGE, VERIFIED_PLATFORMS, identity, price, provenance, utc, retailer_link
 
 
 def initialize_database() -> None:
@@ -115,39 +116,6 @@ def _quantity_for(product: Product, offers: list[dict[str, Any]] | None = None) 
     return None
 
 
-_CATEGORY_RULES = [
-    ("Fruits & Vegetables", ("fruits-vegetables", "fresh_vegetables", "fresh_fruits", "vegetable", "fruit", "herbs", "exotics", "leafies", "mangoes", "apples_pears")),
-    ("Dairy, Bread & Eggs", ("bakery-cakes-dairy", "dairy_bread_eggs", "dairy & beverages", "milk", "bread", "butter", "curd", "yogurt", "paneer", "cheese", "eggs", "lassi", "cream_whitener")),
-    ("Beverages", ("beverages", "drinks_juices", "coffee_tea", "soft_drinks", "fruit_juice", "energy_drinks", "mango_drinks", "pure_juices", "concentrates", "coconut_water", "tea", "coffee", "water_ice_cubes", "herbal_drinks", "cold_coffee")),
-    ("Staples", ("foodgrains-oil-masala", "rice_atta_dal", "oils_ghee_masala", "grocery", "rice", "atta", "dal", "oil", "ghee", "masala", "spices", "salt", "sugar", "dry_fruits", "pulses", "flours", "noodles")),
-    ("Snacks", ("snacks-branded-foods", "packaged food", "chips", "biscuits", "cookies", "chocolates", "candies", "ready_to_cook", "breakfast_foods", "muesli", "oats", "flakes", "indian_snacks", "indian_sweets", "pastes_sauces", "ice_cream", "energy_bars", "cakes_rolls", "bhujia", "gourmet-world-food")),
-    ("Household", ("cleaning-household", "laundry_dishcare", "household_cleaners", "home cleaners", "home utility", "home_utilities", "kitchen & dining", "kitchen_utilities", "tissues_napkins", "home furnishing", "detergent", "dishcare", "pooja")),
-    ("Personal Care", ("personal care", "hair_care", "bath_body", "oral_care", "feminine_hygiene", "feminine_care", "mens_grooming", "makeup_beauty", "lip_cosmetics", "face_cosmetics", "skin_care", "bath_hand_wash", "face_care", "pharma_wellness", "pure_otc", "nutritional_supplements", "health_wellness", "diapers_more")),
-]
-
-
-_TITLE_RULES = [
-    ("Fruits & Vegetables", ("onion", "potato", "tomato", "banana", "apple", "coriander", "spinach", "capsicum", "carrot", "beetroot")),
-    ("Dairy, Bread & Eggs", ("milk", "curd", "dahi", "paneer", "butter", "cheese", "bread", "eggs", "yogurt", "lassi")),
-    ("Staples", ("atta", "rice", "dal", "oil", "ghee", "salt", "sugar", "masala", "turmeric", "jeera")),
-    ("Beverages", ("juice", "cola", "pepsi", "sprite", "coffee", "tea", "water", "sting", "red bull", "buttermilk")),
-    ("Snacks", ("biscuit", "cookie", "chips", "chocolate", "noodles", "maggi", "ice cream", "namkeen", "bhujia", "wafer")),
-    ("Household", ("detergent", "dishwash", "cleaner", "harpic", "lizol", "tissue", "napkin", "toilet", "garbage")),
-]
-
-
-def _category_group(raw_category: str | None, product_name: str | None = None) -> str:
-    cat = (raw_category or "").strip().casefold()
-    for group_name, tokens in _CATEGORY_RULES:
-        if any(tok in cat for tok in tokens):
-            return group_name
-    title = (product_name or "").strip().casefold()
-    for group_name, tokens in _TITLE_RULES:
-        if any(token in title for token in tokens):
-            return group_name
-    return "Other"
-
-
 def _previous_prices(db: Session, offers) -> dict[int, float]:
     """Use only genuine prior live observations of this exact listing/store."""
     listings = {o['listing'].id: o for o in offers if o['eligible']}
@@ -220,6 +188,34 @@ def _remember_page(key, page, expires_in):
     return Response(body, media_type='application/json')
 
 
+@app.get("/api/v1/stores/{slug}/status", tags=["Stores"])
+def store_status(slug: str, location: str = DEFAULT_LOCATION, db: Session = Depends(get_db)):
+    if slug not in VERIFIED_PLATFORMS:
+        raise HTTPException(404, "Unknown retailer")
+    now = datetime.utcnow()
+    query = text("""
+        WITH latest AS (
+            SELECT DISTINCT ON (l.platform_uid,l.location,l.store_id)
+                l.imported_at,l.observed_at,l.in_stock,l.current_selling_price AS price,l.current_mrp AS mrp
+            FROM store_listings l JOIN platforms p ON p.id=l.platform_id
+            WHERE p.internal_code=:slug AND l.source_platform=:slug AND l.data_status='LIVE'
+              AND l.source_type IN ('LIVE','AUTHORIZED_API') AND l.canonical_product_id IS NOT NULL
+              AND l.imported_at BETWEEN l.observed_at AND :now
+              AND (:location='All locations' OR l.location=:location)
+            ORDER BY l.platform_uid,l.location,l.store_id,l.observed_at DESC,l.id DESC
+        )
+        SELECT max(imported_at) AS last_synced, count(*) AS tracked_listings,
+               count(*) FILTER (WHERE observed_at>=:cutoff AND in_stock AND price>0
+                   AND mrp<'Infinity'::float8 AND round(mrp::numeric,2)>round(price::numeric,2)) AS live_deals
+        FROM latest
+    """)
+    stats = dict(db.execute(query, dict(slug=slug, location=location, now=now,
+                     cutoff=now-timedelta(seconds=DEFAULT_MAX_AGE))).mappings().one())
+    if stats["last_synced"]:
+        stats["last_synced"] = stats["last_synced"].replace(tzinfo=timezone.utc)
+    return stats
+
+
 @app.get("/api/v1/products/search", tags=["Products"])
 @app.get("/products/search", tags=["Products"])
 @app.get("/api/v1/deals", tags=["Products"])
@@ -277,7 +273,7 @@ def compare_products(
                 db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
         ranked_ids = live_page(db, now=now, max_age=max_age_seconds, location=requested_location,
             platform=platform, platform_id=platform_id, store_id=store_id, search=search_term,
-            category=category, category_rules=_CATEGORY_RULES, title_rules=_TITLE_RULES,
+            category=category,
             required=required, sort=sort, limit=limit, skip=skip, contains_platform=contains_platform)
         if ranked_ids is not None:
             query = query.filter(StoreListing.id.in_([i for group in ranked_ids for i in group]))
@@ -353,10 +349,12 @@ def compare_products(
         eligible_platforms = {o['platform'].id for o in offers if o['eligible']}
         if required > 1 and len(eligible_platforms) < required:
             continue
+        offers.sort(key=lambda offer: offer['listing'].id)
         product = offers[0]['product']
-        cat_group = _category_group(product.category, offers[0]['listing'].raw_title)
+        cat_group = category_group(product.category, offers[0]['listing'].raw_title or product.name)
         if isinstance(category, str) and category.strip() and category.strip().casefold() not in {'all', 'all categories'}:
-            if cat_group.casefold() != category.strip().casefold() and (product.category or '').casefold() != category.strip().casefold():
+            label = cat_group if is_display_category(category) else product.category or ''
+            if label.casefold() != category.strip().casefold():
                 continue
         eligible = [o for o in offers if o['eligible'] and o['listing'].in_stock is True]
         eligible_prices = [price(o['listing'].current_selling_price) for o in eligible if price(o['listing'].current_selling_price) is not None]
